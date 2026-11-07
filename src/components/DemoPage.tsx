@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { usePageTitle } from '../hooks/usePageTitle'
 
 type DemoPageProps = {
@@ -24,12 +24,18 @@ export function DemoPage({ eyebrow, title, intro, children }: DemoPageProps) {
   )
 }
 
-type SectionProps = { title: string; children: ReactNode; id?: string }
+type SectionProps = {
+  title: string
+  children: ReactNode
+  id?: string
+  /** Lets a demo move keyboard focus to this heading (e.g. when results are ready). */
+  headingRef?: Ref<HTMLHeadingElement>
+}
 
-export function Section({ title, children, id }: SectionProps) {
+export function Section({ title, children, id, headingRef }: SectionProps) {
   return (
     <section aria-labelledby={id} className="space-y-4">
-      <h2 id={id} className="text-xl font-semibold">
+      <h2 id={id} ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="text-xl font-semibold">
         {title}
       </h2>
       {children}

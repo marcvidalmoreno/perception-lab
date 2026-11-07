@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Button } from '../../components/Button'
 import { DemoPage, Section } from '../../components/DemoPage'
+import { ResultsTable, resultColumns, type Summary } from '../../components/ResultsTable'
 import { useTrials } from '../../hooks/useTrials'
 import { formatMs, mean } from '../../lib/stats'
 import {
@@ -30,6 +31,25 @@ const inputOf = (event: MouseEvent): InputKind => (event.detail === 0 ? 'keyboar
 
 const pct = (value: number, total: number) => `${(value / total) * 100}%`
 
+// Column definitions live at module scope: TanStack Table expects them
+// to keep the same identity between renders.
+const col = resultColumns<FittsTrial>()
+const columns = col.columns([
+  col.accessor('trial', { header: 'Trial' }),
+  col.accessor('distance', { header: 'Distance' }),
+  col.accessor('width', { header: 'Width' }),
+  col.accessor('id', { header: 'Difficulty (bits)', cell: (info) => info.getValue().toFixed(2) }),
+  col.accessor('timeMs', { header: 'Time', cell: (info) => formatMs(info.getValue()) }),
+  col.accessor('misses', { header: 'Misses' }),
+  col.accessor('input', { header: 'Input' }),
+])
+
+const summaries: Summary<FittsTrial>[] = [
+  { column: 'id', values: (rows) => rows.map((r) => r.id), format: (v) => v.toFixed(2) },
+  { column: 'timeMs', values: (rows) => rows.map((r) => r.timeMs), format: formatMs },
+  { column: 'misses', values: (rows) => rows.map((r) => r.misses), format: (v) => v.toFixed(1) },
+]
+
 export function FittsDemo() {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [plan, setPlan] = useState<PlannedTrial[]>([])
@@ -38,6 +58,7 @@ export function FittsDemo() {
 
   const homeRef = useRef<HTMLButtonElement>(null)
   const targetRef = useRef<HTMLButtonElement>(null)
+  const resultsRef = useRef<HTMLHeadingElement>(null)
 
   // Keyboard users: the button they pressed disappears, so move focus to
   // the next one. Pointer users keep their pointer where it is.
@@ -45,6 +66,7 @@ export function FittsDemo() {
     if (lastInput !== 'keyboard') return
     if (phase.kind === 'home') homeRef.current?.focus()
     if (phase.kind === 'target') targetRef.current?.focus()
+    if (phase.kind === 'done') resultsRef.current?.focus()
   }, [phase, lastInput])
 
   function start() {
@@ -185,6 +207,15 @@ export function FittsDemo() {
         <p className="text-sm text-muted">
           Works with a keyboard too (Enter on each circle), but then the times measure your reaction, not your pointing.
         </p>
+      </Section>
+
+      <Section title="Your results" id="results" headingRef={resultsRef}>
+        <ResultsTable
+          caption="One row per trial. Distance and width are in stage units; time runs from leaving the grey circle to hitting the target."
+          data={trials}
+          columns={columns}
+          summaries={summaries}
+        />
       </Section>
     </DemoPage>
   )
