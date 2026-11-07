@@ -23,6 +23,9 @@
   --color-warm: #a3461f;       /* second data series    5.6:1           */
   --color-warm-soft: #f5e1d6;
   --color-focus: #b8500f;      /* focus ring            4.6:1 (UI 3:1)  */
+  /* Chart series: validated for chroma, colour-blind separation and 3:1 contrast. */
+  --color-data-1: #00789e;
+  --color-data-2: #b4491c;
   --color-white: #ffffff;
   --color-transparent: transparent;
   --color-current: currentColor;

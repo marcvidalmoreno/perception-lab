@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Button } from '../../components/Button'
-import { DemoPage, Section } from '../../components/DemoPage'
+import { DemoPage, Notes, Section } from '../../components/DemoPage'
+import { ScatterChart } from '../../components/ScatterChart'
 import { ResultsTable, resultColumns, type Summary } from '../../components/ResultsTable'
 import { useTrials } from '../../hooks/useTrials'
-import { formatMs, mean } from '../../lib/stats'
+import { formatMs, linearFit, mean } from '../../lib/stats'
 import {
   HOME_SIZE,
   STAGE,
@@ -55,6 +56,20 @@ export function FittsDemo() {
   const [plan, setPlan] = useState<PlannedTrial[]>([])
   const [lastInput, setLastInput] = useState<InputKind>('pointer')
   const { trials, add, reset } = useTrials<FittsTrial>()
+
+  // Derived data: recomputed only when `trials` changes (like a Vue computed).
+  // Keyboard trials measure reaction, not pointing, so they stay out of the fit
+  // whenever pointer trials exist.
+  const chart = useMemo(() => {
+    const pointer = trials.filter((t) => t.input === 'pointer')
+    const used = pointer.length > 0 ? pointer : trials
+    const points = used.map((t) => ({
+      x: t.id,
+      y: t.timeMs,
+      label: `Trial ${t.trial}: ${t.id.toFixed(2)} bits, ${Math.round(t.timeMs)} ms`,
+    }))
+    return { points, fit: linearFit(points) }
+  }, [trials])
 
   const homeRef = useRef<HTMLButtonElement>(null)
   const targetRef = useRef<HTMLButtonElement>(null)
@@ -210,6 +225,15 @@ export function FittsDemo() {
       </Section>
 
       <Section title="Your results" id="results" headingRef={resultsRef}>
+        <ScatterChart
+          points={chart.points}
+          fit={chart.fit}
+          xTicks={[0, 1, 2, 3, 4, 5]}
+          xLabel="Index of difficulty (bits) = log₂(distance / width + 1)"
+          yLabel="Movement time (ms)"
+          description="Your movement time for each trial plotted against its index of difficulty."
+          fitLabel={(f) => `time ≈ ${Math.round(f.a)} + ${Math.round(f.b)} ms × bits`}
+        />
         <ResultsTable
           caption="One row per trial. Distance and width are in stage units; time runs from leaving the grey circle to hitting the target."
           data={trials}
@@ -217,6 +241,43 @@ export function FittsDemo() {
           summaries={summaries}
         />
       </Section>
+
+      <Notes
+        science={
+          <>
+            <p>
+              In 1954 Paul Fitts showed that pointing time grows with the <em>index of difficulty</em>: how far the
+              target is, divided by how wide it is. Double the distance or halve the size and you add about one
+              &ldquo;bit&rdquo;, and a roughly fixed amount of time.
+            </p>
+            <p>
+              The line on your chart is that law: <code>time = a + b × log₂(D / W + 1)</code>. The slope{' '}
+              <code>b</code> is your personal cost per bit; it differs between people and between mouse, trackpad and
+              touch.
+            </p>
+          </>
+        }
+        sources={[
+          {
+            label: 'Fitts (1954), Journal of Experimental Psychology 47(6)',
+            href: 'https://doi.org/10.1037/h0055392',
+          },
+          {
+            label: 'MacKenzie (1992), Human–Computer Interaction 7(1)',
+            href: 'https://doi.org/10.1207/s15327051hci0701_3',
+          },
+        ]}
+        ui={
+          <>
+            <p>Make the things people click often big, and put them close to where the pointer or thumb already is.</p>
+            <p>
+              Screen edges and corners are huge targets: the pointer stops there, so you can&rsquo;t overshoot. Tiny
+              icons far from the content cost time and cause misses.
+            </p>
+          </>
+        }
+        example="the macOS menu bar sits on the top edge of the screen. You can fling the pointer up and it stops on the menu, so the target is in effect infinitely tall."
+      />
     </DemoPage>
   )
 }
