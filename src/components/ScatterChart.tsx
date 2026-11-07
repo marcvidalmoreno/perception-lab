@@ -13,6 +13,10 @@ type ScatterChartProps = {
   /** How the fit line is described in its direct label, e.g. "time = a + b × bits". */
   fitLabel?: (fit: LinearFit) => string
   xTicks?: readonly number[]
+  /** What the fit explains, for the caption: "your times" by default. */
+  fitOf?: string
+  /** Formats axis tick labels, e.g. as a signed number. */
+  formatY?: (value: number) => string
 }
 
 const W = 640
@@ -28,8 +32,9 @@ function niceTicks(min: number, max: number, count = 5): number[] {
   const power = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? raw
   const ticks: number[] = []
-  // Keep going until a tick reaches or passes `max`, so the axis always covers the data.
-  for (let t = Math.ceil(min / step) * step; ; t += step) {
+  // Start at or below `min` and keep going until a tick reaches or passes
+  // `max`, so the axis always covers the data at both ends.
+  for (let t = Math.floor(min / step + 1e-9) * step; ; t += step) {
     ticks.push(Number(t.toFixed(6)))
     if (t >= max - 1e-9) break
   }
@@ -37,7 +42,17 @@ function niceTicks(min: number, max: number, count = 5): number[] {
 }
 
 /** A plain-SVG scatter plot with an optional least-squares line. No chart library. */
-export function ScatterChart({ points, fit, xLabel, yLabel, description, fitLabel, xTicks }: ScatterChartProps) {
+export function ScatterChart({
+  points,
+  fit,
+  xLabel,
+  yLabel,
+  description,
+  fitLabel,
+  xTicks,
+  fitOf = 'your times',
+  formatY = String,
+}: ScatterChartProps) {
   const [hovered, setHovered] = useState<number | null>(null)
   const titleId = useId()
   const clipId = useId()
@@ -48,11 +63,14 @@ export function ScatterChart({ points, fit, xLabel, yLabel, description, fitLabe
     const ys = points.map((p) => p.y)
     const xMin = Math.min(0, ...xs, ...(xTicks ?? []))
     const xMax = Math.max(...xs, ...(xTicks ?? []), 1)
-    const yTicks = niceTicks(0, Math.max(...ys, 1) * 1.05)
+    // The y axis always includes 0; it goes below 0 only when some values do.
+    const yTicks = niceTicks(Math.min(0, ...ys) * 1.05, Math.max(...ys, 1) * 1.05)
+    const yMin = yTicks[0] ?? 0
     const yMax = yTicks[yTicks.length - 1] ?? 1
     return {
       x: (v: number) => M.left + ((v - xMin) / (xMax - xMin || 1)) * innerW,
-      y: (v: number) => M.top + innerH - (v / yMax) * innerH,
+      y: (v: number) => M.top + innerH - ((v - yMin) / (yMax - yMin || 1)) * innerH,
+      yMin,
       xMin,
       xMax,
       xTicks: xTicks ?? niceTicks(xMin, xMax),
@@ -81,10 +99,14 @@ export function ScatterChart({ points, fit, xLabel, yLabel, description, fitLabe
             <g key={`y${t}`}>
               <line x1={M.left} x2={W - M.right} y1={scale.y(t)} y2={scale.y(t)} className="stroke-line" />
               <text x={M.left - 8} y={scale.y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-[12px]">
-                {t}
+                {formatY(t)}
               </text>
             </g>
           ))}
+          {/* With negative values, a stronger line marks zero. */}
+          {scale.yMin < 0 && (
+            <line x1={M.left} x2={W - M.right} y1={scale.y(0)} y2={scale.y(0)} className="stroke-edge" />
+          )}
           {scale.xTicks.map((t) => (
             <text key={`x${t}`} x={scale.x(t)} y={H - M.bottom + 20} textAnchor="middle" className="fill-muted text-[12px]">
               {t}
@@ -163,7 +185,7 @@ export function ScatterChart({ points, fit, xLabel, yLabel, description, fitLabe
       {fit && (
         <figcaption className="mt-3 text-sm text-muted">
           Each dot is one trial; the line is the best straight-line fit. It explains {Math.round(fit.r2 * 100)}% of the
-          variation in your times (r² = {fit.r2.toFixed(2)}).
+          variation in {fitOf} (r² = {fit.r2.toFixed(2)}).
         </figcaption>
       )}
     </figure>
