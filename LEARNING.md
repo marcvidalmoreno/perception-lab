@@ -455,3 +455,40 @@ useEffect keyed on the phase. Vue: the same with a template ref and
 watch() + nextTick().
 ```
 
+## 11. Add README and LEARNING.md (`d9eb49e`)
+
+```text
+README: what the lab is, how to run it, the stack, the quality bar, decisions made while building v1, roadmap and checked sources. LEARNING.md: the lessons from every commit body in reading order, with a Vue 3 to React 19 cheat sheet and the four rules React has that Vue doesn't.
+```
+
+## 12. Remove invented claims: Gestalt records answers instead of predicting (`b9d92b5`)
+
+```text
+Rule for this repo: nothing invented. Every science claim must come from
+a source checked on a real page.
+
+Removed:
+- Gestalt "likely reading": made-up weights that predicted what most
+  people see, the "Likely reading" column and the match score.
+- The claim that common region "often overrides proximity and colour":
+  I could not confirm it from a readable source.
+- "Colour groups weakly" (unsourced) and, in Hick, "a list of 16 often
+  beats four nested menus of 4" (breadth-vs-depth research I had not
+  checked).
+
+Now:
+- The caption and the SVG's text alternative describe what is drawn
+  ("columns pulled into pairs (70 of 100)..."), never what you should see.
+- The science note keeps only checked statements: the definitions of
+  proximity, similarity and common region, and that proximity and
+  similarity add up when they agree (Wagemans et al. 2012, checked in
+  the open manuscript, PMC3482144).
+- The colour advice cites WCAG 1.4.1 Use of Color, checked on w3.org.
+
+Concept: derived text instead of derived judgement. describeSettings()
+is a pure function of state, recomputed each render like any cheap
+derived value (a Vue computed would do the same). Removing a field from
+the GestaltTrial type made TypeScript point at every place that still
+used it: the column definition, the add() call and the summary. That's
+strict typing paying off during a refactor, in React or in Vue.
+```
