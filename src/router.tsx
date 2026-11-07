@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Link } from '@tanstack/react-router'
 import { Layout } from './components/Layout'
 import { Home } from './routes/Home'
+import { HowItsBuilt } from './routes/HowItsBuilt'
 import { FittsDemo } from './demos/fitts/FittsDemo'
 import { HickDemo } from './demos/hick/HickDemo'
 import { GestaltDemo } from './demos/gestalt/GestaltDemo'
@@ -40,7 +41,20 @@ const contrastRoute = createRoute({
   component: ContrastDemo,
 })
 
-const routeTree = rootRoute.addChildren([indexRoute, fittsRoute, hickRoute, gestaltRoute, contrastRoute])
+const howItsBuiltRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/how-its-built',
+  component: HowItsBuilt,
+})
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  fittsRoute,
+  hickRoute,
+  gestaltRoute,
+  contrastRoute,
+  howItsBuiltRoute,
+])
 
 export const router = createRouter({
   routeTree,
