@@ -9,6 +9,7 @@ source) and a plain-words UI note with one real-world example.
 | **Fitts's law** (`/fitts`) | Click targets of three sizes at three distances, 18 trials | Your movement time against the index of difficulty, with a fitted line |
 | **Hick's law** (`/hick`) | Pick the named command out of 2, 4, 8 and 16 options, 32 choices | Your reaction time growing with each doubling (log₂ of the options) |
 | **Gestalt grouping** (`/gestalt`) | Move sliders for proximity, colour and enclosure, record what you see | The same 32 dots regrouping; a table of what you reported at each setting |
+| **Contrast** (`/contrast`) | Match a grey square on seven backgrounds with one on mid grey, then check any colour pair | Your matching error against background luminance; the WCAG 2.2 ratio and AA/AAA verdicts for the same colours |
 
 No flashing or flickering content. Nothing leaves the browser.
 
@@ -42,6 +43,7 @@ src/
   components/           Layout, DemoPage/Section/Notes, Button, ResultsTable, ScatterChart
   hooks/                usePageTitle, useTrials
   lib/stats.ts          mean, median, least-squares fit, shuffle
+  lib/contrast.ts       WCAG 2.2 relative luminance, contrast ratio, thresholds
   demos/<name>/         one folder per demo: pure logic (<name>.ts) + component
 ```
 
@@ -80,7 +82,8 @@ Vue → React cheat sheet.
 ## Roadmap
 
 - **Change blindness**: spot the change between two scenes with a slow cross-fade or a mudsplash, never a flicker
-- **Contrast**: perceived contrast and the WCAG ratio vs APCA, side by side
+- ~~**Contrast**~~ Built (`/contrast`): simultaneous contrast and the WCAG 2.2 ratio. APCA side by side is on hold:
+  the WCAG 3 Working Draft (10 September 2026) says its contrast algorithm is yet to be determined
 - **Simple reaction time**: a baseline to compare the Hick results against
 - **GitHub Pages deploy**: set Vite `base` to the repo name (the router already reads `import.meta.env.BASE_URL`) and add
   a 404.html fallback for client-side routes
@@ -106,6 +109,24 @@ Checked on Crossref (each link is the DOI); the Gestalt claims were checked agai
   <https://doi.org/10.1037/a0029333>
 - W3C. Understanding Success Criterion 1.4.1: Use of Color. WCAG 2.2.
   <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>
+
+Contrast demo: the papers were checked on Crossref (each link is the DOI) and their abstracts read on Europe PMC; the
+W3C pages were read on w3.org.
+
+- Economou, E., Zdravković, S., & Gilchrist, A. (2007). Anchoring versus spatial filtering accounts of simultaneous
+  lightness contrast. *Journal of Vision, 7*(12), 2. <https://doi.org/10.1167/7.12.2>
+- Gilchrist, A., Kossyfidis, C., Bonato, F., et al. (1999). An anchoring theory of lightness perception.
+  *Psychological Review, 106*(4), 795–834. <https://doi.org/10.1037/0033-295X.106.4.795>
+- Kingdom, F. A. A. (2011). Lightness, brightness and transparency: A quarter century of new ideas, captivating
+  demonstrations and unrelenting controversy. *Vision Research, 51*(7), 652–673.
+  <https://doi.org/10.1016/j.visres.2010.09.012>
+- W3C. Web Content Accessibility Guidelines (WCAG) 2.2: relative luminance, contrast ratio, large scale text, SC 1.4.3,
+  1.4.6 and 1.4.11. <https://www.w3.org/TR/WCAG22/>
+- W3C. Understanding Success Criterion 1.4.3: Contrast (Minimum). WCAG 2.2.
+  <https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html>
+- W3C. W3C Accessibility Guidelines (WCAG) 3.0, Working Draft, 10 September 2026. <https://www.w3.org/TR/wcag-3.0/>
+- W3C WAI. WCAG 3 Introduction (updated 25 September 2026).
+  <https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/>
 
 ## Author
 

@@ -492,3 +492,137 @@ the GestaltTrial type made TypeScript point at every place that still
 used it: the column definition, the add() call and the summary. That's
 strict typing paying off during a refactor, in React or in Vue.
 ```
+
+## 13. Let the scatter chart plot negative values (`7d7d8b9`)
+
+```text
+The contrast demo plots a signed error (lighter or darker than the
+truth), so the y axis can now go below zero. Fitts and Hick render
+exactly as before.
+
+- The y scale maps [yMin, yMax] instead of [0, yMax]; yMin is 0 unless
+  some value is negative. niceTicks() now starts at or below the minimum
+  (floor instead of ceil), so negative data is always covered.
+- A stronger line marks zero when the axis crosses it.
+- Two optional props: formatY (tick labels, e.g. "+10") and fitOf (what
+  the fit "explains" in the caption; was hard-coded to "your times").
+
+Concept: growing a shared component without breaking its callers.
+New props are optional and get defaults in the destructuring
+(`fitOf = 'your times'`, `formatY = String`), so existing call sites
+compile and behave the same. TypeScript checks every caller for free.
+Vue equivalent: withDefaults(defineProps<Props>(), { fitOf: 'your times' }),
+or default values in props destructure in Vue 3.5.
+```
+
+## 14. Add WCAG 2.2 contrast maths as pure functions (`4775bb6`)
+
+```text
+src/lib/contrast.ts implements relative luminance and contrast ratio
+exactly as WCAG 2.2 defines them (checked on w3.org): linearise each
+sRGB channel with the 0.04045 threshold, weight 0.2126 / 0.7152 /
+0.0722, then (L1 + 0.05) / (L2 + 0.05). Checked against known values:
+black on white 21:1, #777777 on white 4.48:1, and the ratios noted in
+src/index.css.
+
+Thresholds (SC 1.4.3, 1.4.6, 1.4.11) live in one typed list. Ratios
+are compared unrounded (the Understanding docs: 4.499:1 does not meet
+4.5:1) and truncated for display, so a fail never shows as a pass.
+
+TypeScript concepts:
+- Labelled tuple: `type Rgb = readonly [r: number, g: number, b: number]`.
+  A fixed-length array whose positions have names; destructuring
+  `([r, g, b]: Rgb)` reads like an object, but values stay compact.
+- Template literal type: type Hex = `#${string}` accepts "#1c2427"
+  and rejects "1c2427" at compile time.
+- `as const satisfies readonly Threshold[]`: `satisfies` checks each
+  entry against the type, `as const` keeps the literal values, so `id`
+  becomes the union 'aa-text' | 'aa-large' | ... instead of string.
+
+None of this is React-specific: it's plain TypeScript, framework-free,
+and would sit in a Vue project's src/lib/ unchanged. Keeping maths out
+of components is the same advice in both worlds.
+```
+
+## 15. Contrast demo building blocks: the matcher and the contrast checker (`8793041`)
+
+```text
+contrast.ts: seven target backgrounds (black to white, plus deep blue
+and yellow), a neutral mid-grey surround for the comparison, three true
+greys, a shuffled round, and toTrial() which records background,
+luminance, true grey, chosen grey, signed and absolute error, and the
+WCAG ratio of target vs background.
+
+Matcher: two panels (target on its background, your square on mid
+grey), a 0–255 slider with aria-valuetext, −8/−1/+1/+8 buttons and a
+"They look the same" submit. No transitions, nothing moves by itself.
+
+ContrastChecker: two native colour inputs, swap and preset buttons, a
+live preview (16 px text, 24 px = 18 pt text, a button outline), the
+ratio with its formula, and each threshold as a tick or cross icon plus
+the word Passes/Fails, never colour alone.
+
+React concepts:
+- `key` to reset a component. The parent renders
+  <Matcher key={trials.length} />: a new key makes React unmount the
+  old instance and mount a fresh one, so its state starts over. No
+  "reset" effect. Vue has the same trick (:key on a component).
+- Lazy initial state: useState(() => startLevel(target)) runs the
+  function once, on mount. useState(startLevel(target)) would compute a
+  new random number on every render and discard it. Vue's setup() runs
+  once anyway, so there's no equivalent problem there.
+- autoFocus for focus management after an action: when the matcher
+  remounts for the next trial, the slider takes focus, so keyboard users
+  don't fall back to <body>. Only after the visitor has acted, never on
+  page load.
+- Derived values in the checker: luminance, ratio and verdicts are
+  computed from the one piece of state (the colour pair) on every
+  render, never copied into state. Vue: computed().
+
+TypeScript: the presets prop is `readonly [Preset, ...Preset[]]`, a
+non-empty tuple, so presets[0] is known to exist without a `!`.
+```
+
+## 16. Contrast demo: simultaneous contrast meets the WCAG ratio (/contrast) (`5b927da`)
+
+```text
+Demo 4. The visitor matches a grey square on seven backgrounds with a
+square on a neutral mid grey; each match is a trial. Then the same
+colours go through the WCAG 2.2 formula: a samples table (luminance of
+every background, ratio with each target grey) and a live checker for
+any pair. Results: a sortable TanStack table (mean and median of the
+signed and absolute error) and the error plotted against background
+luminance, with a fitted line.
+
+States: empty (instructions), in progress ("Round 1: background 3 of
+7", in a role="status" line), finished (what you did on black and on
+white, from your own data, plus "Do another round", which takes focus).
+
+Science note, every claim checked on a real page: Economou, Zdravković
+& Gilchrist 2007 (the effect; lateral inhibition vs anchoring; six
+experiments favouring anchoring) and Kingdom 2011 (lightness vs
+brightness; filtering models still promising; anchoring unresolved),
+abstracts read on Europe PMC; Gilchrist et al. 1999 (anchoring
+theory); WCAG 2.2 definitions and the 4.5:1 rationale in Understanding
+1.4.3; WCAG 3 status from the 10 September 2026 Working Draft (contrast
+algorithm "yet to be determined", APCA not named) and the WCAG 3
+Introduction on w3.org.
+
+React concepts:
+- One source of truth for progress: a queue of remaining conditions in
+  state. The current trial is queue[0], the position is derived from
+  its length; nothing is stored twice. Vue: a ref([]) plus computed().
+- useMemo for the chart points and fit, recomputed only when `trials`
+  changes (a new array from useTrials), not on every slider move.
+- Passing a function to useState (`useState(makeRound)`) is the lazy
+  form: React calls it once. Writing useState(makeRound()) would
+  reshuffle on every render.
+
+TanStack Router: adding '/contrast' to the DemoMeta path union and the
+route to the tree. The registered router type means a typo in either
+place, or a <Link to="/contarst">, is a compile error. Vue Router has no
+type-level check of route paths without extra tooling.
+
+Home grid: 2 columns from 768 px, 4 from 1280 px, so four cards don't
+leave one orphan.
+```
