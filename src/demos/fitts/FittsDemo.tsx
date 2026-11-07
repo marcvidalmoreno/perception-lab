@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Button } from '../../components/Button'
-import { DemoPage, Notes, Section } from '../../components/DemoPage'
+import { DemoPage, NoteHeading, NoteList, Notes, Section } from '../../components/DemoPage'
 import { ScatterChart } from '../../components/ScatterChart'
 import { ResultsTable, resultColumns, type Summary } from '../../components/ResultsTable'
 import { useTrials } from '../../hooks/useTrials'
@@ -150,10 +150,15 @@ export function FittsDemo() {
       eyebrow="Demo 1 · Pointing"
       title="Fitts's law"
       intro={
-        <p>
-          The time it takes to hit a target depends on how far away it is and how big it is. Click the grey circle,
-          then the blue target, as fast as you can without missing.
-        </p>
+        <>
+          <p>
+            The time it takes to hit a target depends on how far away it is and how big it is. Paul Fitts measured it in
+            1954 with a stylus and two metal plates; human&ndash;computer interaction research still uses his formula to
+            compare mice, trackpads and other pointing devices. Double the distance or halve the size, and the movement
+            takes roughly one fixed step longer.
+          </p>
+          <p>Click the grey circle, then the blue target, as fast as you can without missing.</p>
+        </>
       }
     >
       <Section title="Try it" id="try-it">
@@ -248,15 +253,46 @@ export function FittsDemo() {
       <Notes
         science={
           <>
+            <NoteHeading>The rule</NoteHeading>
             <p>
-              In 1954 Paul Fitts showed that pointing time grows with the <em>index of difficulty</em>: how far the
-              target is, divided by how wide it is. Double the distance or halve the size and you add about one
-              &ldquo;bit&rdquo;, and a roughly fixed amount of time.
+              Pointing time grows with the <em>index of difficulty</em> (ID), measured in bits: how far the target is,
+              relative to how wide it is. Double the distance or halve the width and you add about one bit, and a
+              roughly fixed amount of time.
             </p>
             <p>
-              The line on your chart is that law: <code>time = a + b × log₂(D / W + 1)</code>. The slope{' '}
-              <code>b</code> is your personal cost per bit; it differs between people and between mouse, trackpad and
-              touch.
+              The line on your chart is the law in the form MacKenzie (1992) recommends:{' '}
+              <code>time = a + b × log₂(D / W + 1)</code>. The intercept <code>a</code> and slope <code>b</code> are
+              fitted to your own times; <code>b</code> is your cost per bit. Fitts&rsquo;s original index was{' '}
+              <code>log₂(2D / W)</code>; MacKenzie calls the factor 2 an arbitrary adjustment to keep the index above
+              zero. The &ldquo;+ 1&rdquo; form, borrowed from Shannon&rsquo;s information theory, can never go negative
+              and predicted slightly better in his reanalysis.
+            </p>
+
+            <NoteHeading>How it was measured</NoteHeading>
+            <p>
+              Fitts used reciprocal tapping: people tapped a stylus back and forth between two metal plates as fast as
+              they could. Distances ran from 2 to 16 inches and plate widths from a quarter inch to 2 inches, giving
+              indexes of about 1 to 7 bits. Dividing the index by the movement time gives the <em>index of
+              performance</em> in bits per second, the reciprocal of the slope. That single number is what lets
+              researchers compare one device with another.
+            </p>
+
+            <NoteHeading>Where it holds, and where it&rsquo;s less clear</NoteHeading>
+            <p>
+              On Fitts&rsquo;s own one-dimensional data the fit is very close: in MacKenzie&rsquo;s reanalysis the
+              &ldquo;+ 1&rdquo; form correlated with movement time at r = .99. Real targets are often
+              rectangles approached at an angle, and then it&rsquo;s not obvious which size counts as the width:
+              MacKenzie suggests the target&rsquo;s extent along the direction of approach, but in 1992 that idea was
+              still untested. Researchers also correct for accuracy with an <em>effective width</em>: 4.133 times the
+              standard deviation of where the clicks actually landed, which assumes about 96% of them hit the target.
+            </p>
+
+            <NoteHeading>What this demo simplifies</NoteHeading>
+            <p>
+              Each trial is one movement from a home circle to a round target to its left or right, not continuous
+              tapping. The fit uses the target&rsquo;s drawn (nominal) width, not the effective width, so a run with
+              many misses fits less well. Nine conditions, two repeats each, is a small sample: your slope is a rough
+              personal estimate, and keyboard trials measure reaction rather than pointing.
             </p>
           </>
         }
@@ -269,14 +305,44 @@ export function FittsDemo() {
             label: 'MacKenzie (1992), Human–Computer Interaction 7(1)',
             href: 'https://doi.org/10.1207/s15327051hci0701_3',
           },
+          { label: 'MacKenzie (1992), author’s full text', href: 'https://www.yorku.ca/mack/hci1992.html' },
+          {
+            label: 'Understanding SC 2.5.8 Target Size (Minimum)',
+            href: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
+          },
+          {
+            label: 'Understanding SC 2.5.5 Target Size (Enhanced)',
+            href: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html',
+          },
         ]}
         ui={
           <>
-            <p>Make the things people click often big, and put them close to where the pointer or thumb already is.</p>
-            <p>
-              Screen edges and corners are huge targets: the pointer stops there, so you can&rsquo;t overshoot. Tiny
-              icons far from the content cost time and cause misses.
-            </p>
+            <p>Distance and size are the two levers. Use both:</p>
+            <NoteList>
+              <li>
+                Make frequent and primary actions big, and put them close to where the pointer, cursor or thumb already
+                is: next to the content they act on, not in a far corner.
+              </li>
+              <li>
+                Make the whole row, card or label clickable, not just the icon or the word inside it. The visible box
+                and the hit area should be the same.
+              </li>
+              <li>
+                Meet WCAG 2.5.8 Target Size (Minimum), level AA: pointer targets at least 24 × 24 CSS pixels, unless
+                they have enough space around them, an equivalent larger control exists, they sit inline in text, or
+                their size is set by the browser. Aim for 2.5.5 (AAA), 44 × 44, for touch and for primary actions.
+                W3C notes this helps people with tremors, people on moving transport, one-handed use and touchscreen
+                users.
+              </li>
+              <li>
+                Use screen edges and corners for things people reach often: the pointer stops there, so you can&rsquo;t
+                overshoot.
+              </li>
+              <li>
+                Keep destructive actions away from frequent ones, so a fast, slightly-off movement can&rsquo;t land on
+                them. Distance works against errors as well as for speed.
+              </li>
+            </NoteList>
           </>
         }
         example="the macOS menu bar sits on the top edge of the screen. You can fling the pointer up and it stops on the menu, so the target is in effect infinitely tall."

@@ -1,6 +1,6 @@
 import { useId, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button } from '../../components/Button'
-import { DemoPage, Notes, Section } from '../../components/DemoPage'
+import { DemoPage, NoteHeading, NoteList, Notes, Section } from '../../components/DemoPage'
 import { ResultsTable, resultColumns, type Summary } from '../../components/ResultsTable'
 import { useTrials } from '../../hooks/useTrials'
 import {
@@ -122,11 +122,16 @@ export function GestaltDemo() {
       eyebrow="Demo 3 · Grouping"
       title="Gestalt grouping"
       intro={
-        <p>
-          Gestalt grouping principles describe which elements we see as belonging together. The same 32 dots can read
-          as columns, rows or boxes depending on spacing, colour and enclosure. Move the sliders and notice what you
-          see.
-        </p>
+        <>
+          <p>
+            Gestalt grouping principles describe which elements we see as belonging together. Max Wertheimer set them
+            out in 1923, and researchers have been measuring them, and adding new ones, ever since.
+          </p>
+          <p>
+            The same 32 dots can read as columns, rows or boxes depending on spacing, colour and enclosure. Move the
+            sliders and record what you see.
+          </p>
+        </>
       }
     >
       <Section title="Try it" id="try-it">
@@ -247,14 +252,41 @@ export function GestaltDemo() {
       <Notes
         science={
           <>
+            <NoteHeading>The rules</NoteHeading>
             <p>
-              Max Wertheimer described the grouping principles in 1923: elements that are close together
-              (proximity) or look alike (similarity) tend to be seen as a group. Stephen Palmer added{' '}
-              <em>common region</em> in 1992: elements inside the same bounded area tend to be grouped together.
+              Max Wertheimer described the grouping principles in 1923: proximity, similarity, uniform density, common
+              fate, direction and good continuation, plus properties of the whole such as closure, equilibrium and
+              symmetry. Each holds &ldquo;all else being equal&rdquo;: elements that are close together, look alike, or
+              move the same way (common fate) tend to be seen as one group.
             </p>
             <p>
-              When proximity and similarity point the same way, their effects add up. This demo doesn&rsquo;t predict
-              what you will see when they compete: your recorded answers are the result.
+              Later research added principles. Stephen Palmer described <em>common region</em> in 1992: elements inside
+              the same bounded area tend to be grouped together. Palmer and Rock (1994) described{' '}
+              <em>element connectedness</em>: distinct elements that share a common border group together.
+            </p>
+
+            <NoteHeading>How it was measured</NoteHeading>
+            <p>
+              The early Gestalt work was criticised for offering demonstrations backed by people&rsquo;s own reports.
+              Measurement came later. Kubovy and colleagues showed dot lattices for 300&nbsp;ms and asked which way the
+              dots were organised. From how often each answer came up they found the <em>pure distance law</em>:
+              grouping by proximity depends only on the relative distances between dots in the competing
+              organisations.
+            </p>
+
+            <NoteHeading>Where they hold, and where it&rsquo;s less clear</NoteHeading>
+            <p>
+              Principles combine and compete. Kubovy and van den Berg (2008) found that proximity and similarity
+              combine additively. One principle can also win outright: the review notes that closure can dominate
+              good continuation. Wagemans and colleagues describe proximity grouping as a probabilistic competition
+              between possible organisations, not a fixed ranking of rules.
+            </p>
+
+            <NoteHeading>What this demo simplifies</NoteHeading>
+            <p>
+              The dots don&rsquo;t move, so common fate isn&rsquo;t tested, and the sliders change three cues on an
+              arbitrary 0&ndash;100 scale, not measured distances or contrasts. Your answers are reports of what you
+              saw, like the early demonstrations: the demo records them and doesn&rsquo;t predict what you will see.
             </p>
           </>
         }
@@ -264,13 +296,33 @@ export function GestaltDemo() {
             label: 'Wagemans et al. (2012), Psychological Bulletin 138(6), a review of a century of Gestalt research',
             href: 'https://doi.org/10.1037/a0029333',
           },
+          { label: 'Wagemans et al. (2012), open manuscript on PMC', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3482144/' },
         ]}
         ui={
           <>
-            <p>
-              Spacing, boxes and colour all tell people &ldquo;these belong together&rdquo;. Put related things closer
-              to each other than to anything else, and use a box or background when spacing alone isn&rsquo;t clear.
-            </p>
+            <p>Spacing, boxes and colour all tell people &ldquo;these belong together&rdquo;. Use them on purpose:</p>
+            <NoteList>
+              <li>
+                Make the space between groups clearly larger than the space inside them. A label should sit closer to
+                its own field than to the field above.
+              </li>
+              <li>
+                Use a box or a background (common region) when spacing alone isn&rsquo;t clear, such as cards in a
+                dense grid. Don&rsquo;t box everything: boxes inside boxes stop meaning anything.
+              </li>
+              <li>
+                Give things that do the same job the same look, and things that differ a different one. A link styled
+                like a heading will be read as one.
+              </li>
+              <li>
+                If related items animate, animate them together (common fate), and respect{' '}
+                <code>prefers-reduced-motion</code>.
+              </li>
+              <li>
+                Check that your cues agree. When spacing says one thing and colour another, people may group the same
+                screen differently, as your own answers here may show.
+              </li>
+            </NoteList>
             <p>
               Never let colour be the only signal: WCAG 1.4.1{' '}
               <a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html" rel="noreferrer" target="_blank">

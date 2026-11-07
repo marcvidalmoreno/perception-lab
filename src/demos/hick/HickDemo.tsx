@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { Button } from '../../components/Button'
-import { DemoPage, Notes, Section } from '../../components/DemoPage'
+import { DemoPage, NoteHeading, NoteList, Notes, Section } from '../../components/DemoPage'
 import { ResultsTable, resultColumns, type Summary } from '../../components/ResultsTable'
 import { ScatterChart } from '../../components/ScatterChart'
 import { useTrials } from '../../hooks/useTrials'
@@ -190,10 +190,14 @@ export function HickDemo() {
       eyebrow="Demo 2 · Choosing"
       title="Hick's law"
       intro={
-        <p>
-          The more options you have, the longer it takes to choose one, but not in a straight line. A word appears; pick
-          the matching command as fast as you can. Four rounds: 2, 4, 8 and 16 options.
-        </p>
+        <>
+          <p>
+            The more options you have, the longer it takes to choose one, but not in a straight line. William Hick and
+            Ray Hyman found in the early 1950s that each doubling of the options adds about the same amount of time, and
+            the law is still treated as a basic principle of interface design.
+          </p>
+          <p>A word appears; pick the matching command as fast as you can. Four rounds: 2, 4, 8 and 16 options.</p>
+        </>
       }
     >
       <Section title="Try it" id="try-it">
@@ -290,28 +294,86 @@ export function HickDemo() {
       <Notes
         science={
           <>
+            <NoteHeading>The rule</NoteHeading>
             <p>
               In 1952 William Hick, and a year later Ray Hyman, found that choice reaction time grows with the{' '}
               <em>logarithm</em> of the number of equally likely options. Going from 2 to 4 options costs about as much
-              as going from 8 to 16: each doubling adds one bit and a fixed slice of time.
+              as going from 8 to 16: each doubling adds one bit and a fixed slice of time. Hyman&rsquo;s title frames
+              the cause as <em>stimulus information</em>: how much the signal tells you, measured in bits.
             </p>
+
+            <NoteHeading>How it was measured</NoteHeading>
             <p>
-              In this browser version part of the extra time is visual search across the grid, which also grows with the
-              number of options. The original experiments used lamps and keys.
+              Hick linked choice reaction time to the number of possible stimulus&ndash;response pairs: a signal
+              appears, and the person makes the response that belongs to it as fast as possible. The original
+              experiments used lamps and keys.
+            </p>
+
+            <NoteHeading>Where it holds, and where it&rsquo;s less clear</NoteHeading>
+            <p>
+              Proctor and Schneider&rsquo;s 2018 review calls Hick&rsquo;s law a fundamental principle in
+              human&ndash;computer interaction design, and also discusses the findings that challenge it:
+            </p>
+            <NoteList>
+              <li>
+                <strong className="font-semibold">Stimulus&ndash;response compatibility:</strong> how naturally each
+                response maps onto its signal.
+              </li>
+              <li>
+                <strong className="font-semibold">Practice:</strong> how well people have learned the mapping.
+              </li>
+              <li>
+                <strong className="font-semibold">Very large set sizes:</strong> many more options than the classic
+                experiments used.
+              </li>
+              <li>
+                <strong className="font-semibold">Sequential dependencies:</strong> the effect of what came on the
+                previous trials.
+              </li>
+            </NoteList>
+            <p>So the law is a good first approximation, not a fixed cost you can calculate for any menu.</p>
+
+            <NoteHeading>What this demo simplifies</NoteHeading>
+            <p>
+              Here you find a named command in a grid, so part of the extra time is visual search, which also grows
+              with the number of options. The rounds always run from 2 to 16 options, so practice builds up as the
+              sets grow, and eight choices per round is a small sample. Treat your slope as a rough personal estimate.
             </p>
           </>
         }
         sources={[
           { label: 'Hick (1952), Quarterly Journal of Experimental Psychology 4(1)', href: 'https://doi.org/10.1080/17470215208416600' },
           { label: 'Hyman (1953), Journal of Experimental Psychology 45(3)', href: 'https://doi.org/10.1037/h0056940' },
+          {
+            label: 'Proctor & Schneider (2018), Quarterly Journal of Experimental Psychology 71(6), a review',
+            href: 'https://doi.org/10.1080/17470218.2017.1322622',
+          },
         ]}
         ui={
           <>
-            <p>
-              Every extra option slows everyone down a little. Cut what you can, and make the likely choice obvious so
-              most people don&rsquo;t have to choose at all.
-            </p>
-            <p>Group and order options in a way people can predict, so they know where to look.</p>
+            <p>Every option is a small cost for everyone who has to read past it. To keep decisions fast:</p>
+            <NoteList>
+              <li>
+                Cut options nobody needs, and make the likely choice the default or the most prominent one, so most
+                people don&rsquo;t have to choose at all.
+              </li>
+              <li>
+                Group and order options in a way people can predict (by task, alphabetically, by frequency), so they know
+                where to look instead of reading every item.
+              </li>
+              <li>
+                Keep options in the same place every time. A familiar layout turns a search into a habit; menus that
+                reorder themselves undo it.
+              </li>
+              <li>
+                Show advanced options on request (progressive disclosure), but don&rsquo;t bury common ones: a submenu
+                adds a second decision and a second movement.
+              </li>
+              <li>
+                Remember the curve is logarithmic: going from 16 options to 8 saves about as much as going from 4 to 2.
+                Clear labels and order often help more than removing items.
+              </li>
+            </NoteList>
           </>
         }
         example="Google's search homepage shows one field and two buttons. Dozens of other products wait behind the apps menu, so the common task needs no decision."

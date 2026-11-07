@@ -43,6 +43,16 @@ export function Section({ title, children, id, headingRef }: SectionProps) {
   )
 }
 
+/** A subheading inside a note card (h3: the card itself is headed by an h2). */
+export function NoteHeading({ children }: { children: ReactNode }) {
+  return <h3 className="pt-2 text-base font-semibold first:pt-0">{children}</h3>
+}
+
+/** A list of concrete guidelines inside a note card. */
+export function NoteList({ children }: { children: ReactNode }) {
+  return <ul className="list-disc space-y-2 pl-5">{children}</ul>
+}
+
 type Source = { label: string; href: string }
 
 type NotesProps = {
@@ -55,7 +65,7 @@ type NotesProps = {
 /** The two closing notes every demo ends with: the science, and what it means for UI. */
 export function Notes({ science, sources, ui, example }: NotesProps) {
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2">
       <section aria-labelledby="science-note" className="rounded-lg border border-line bg-surface p-6">
         <h2 id="science-note" className="text-lg font-semibold">
           The science

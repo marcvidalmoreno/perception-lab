@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../../components/Button'
-import { DemoPage, Notes, Section } from '../../components/DemoPage'
+import { DemoPage, NoteHeading, Notes, Section } from '../../components/DemoPage'
 import { ResultsTable, resultColumns, type Summary } from '../../components/ResultsTable'
 import { ScatterChart } from '../../components/ScatterChart'
 import { useTrials } from '../../hooks/useTrials'
@@ -191,15 +191,17 @@ export function ContrastDemo() {
       <Notes
         science={
           <>
+            <NoteHeading>What it is</NoteHeading>
             <p>
-              <strong className="font-semibold">What it is.</strong> In simultaneous contrast, a grey square on a black
+              In simultaneous contrast, a grey square on a black
               background looks lighter than an identical grey square on a white one. Economou, Zdravković and Gilchrist
               (2007) call it the oldest lightness illusion. Researchers separate <em>lightness</em>, perceived
               reflectance (how light the surface itself looks), from <em>brightness</em>, perceived luminance (Kingdom,
               2011). This demo doesn&rsquo;t try to separate the two: it asks which grey looks the same.
             </p>
+            <NoteHeading>Why it happens: still debated</NoteHeading>
             <p>
-              <strong className="font-semibold">Why it happens: still debated.</strong> For over a century it has mostly
+              For over a century it has mostly
               been put down to lateral inhibition, or spatial filtering: cells responding to the grey on white are strongly
               inhibited by neighbours responding to the bright background. Anchoring theory (Gilchrist et al., 1999)
               says instead that each surface is judged against the highest luminance in its local framework and in the
@@ -209,15 +211,17 @@ export function ContrastDemo() {
               normalisation among the most promising, and lists how lightness gets anchored as unresolved. Both camps
               agree on the effect; they disagree on the mechanism.
             </p>
+            <NoteHeading>What WCAG measures</NoteHeading>
             <p>
-              <strong className="font-semibold">What WCAG measures.</strong> Relative luminance is computed from the
+              Relative luminance is computed from the
               colour values alone, and the contrast ratio from two colours. Nothing else on the page enters the
               formula. The 4.5:1 minimum has a stated rationale: 3:1, the minimum for normal vision in an ANSI standard,
               times about 1.5, the contrast sensitivity loss that goes with 20/40 acuity. The same reasoning for 20/80
               gives about 7:1, the AAA level.
             </p>
+            <NoteHeading>What it doesn&rsquo;t mean</NoteHeading>
             <p>
-              <strong className="font-semibold">What it doesn&rsquo;t mean.</strong> The illusion doesn&rsquo;t make
+              The illusion doesn&rsquo;t make
               the ratio wrong: the ratio is a legibility threshold, not a description of how a colour looks in context.
               And your errors here describe you, on this layout and this screen, not a rule for every design. WCAG 3 is
               still a working draft (10 September 2026); its text contrast requirement says the contrast algorithm is
