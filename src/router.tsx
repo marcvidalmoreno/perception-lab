@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, Link } from '@tanstack/reac
 import { Layout } from './components/Layout'
 import { Home } from './routes/Home'
 import { FittsDemo } from './demos/fitts/FittsDemo'
+import { HickDemo } from './demos/hick/HickDemo'
 
 const rootRoute = createRootRoute({
   component: Layout,
@@ -24,7 +25,7 @@ const fittsRoute = createRoute({
 const hickRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/hick',
-  component: () => <h1 className="text-3xl font-semibold">Hick's law</h1>,
+  component: HickDemo,
 })
 const gestaltRoute = createRoute({
   getParentRoute: () => rootRoute,

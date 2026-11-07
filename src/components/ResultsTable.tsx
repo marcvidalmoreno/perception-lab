@@ -35,6 +35,8 @@ export type Summary<TData> = {
   column: string
   values: (rows: readonly TData[]) => number[]
   format: (value: number) => string
+  /** Hide the median for values where it means little, such as a percentage correct. */
+  meanOnly?: boolean
 }
 
 type ResultsTableProps<TData extends RowData> = {
@@ -117,7 +119,8 @@ export function ResultsTable<TData extends RowData>({ caption, data, columns, su
             ).map(([label, statistic]) => (
               <tr key={label}>
                 {headers.map((header, index) => {
-                  const summary = summaries.find((s) => s.column === header.column.id)
+                  const found = summaries.find((s) => s.column === header.column.id)
+                  const summary = found?.meanOnly && label === 'Median' ? undefined : found
                   const value = summary ? statistic(summary.values(data)) : undefined
                   if (index === 0) {
                     return (
