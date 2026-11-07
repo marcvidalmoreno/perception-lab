@@ -26,6 +26,8 @@ this way, and gives the Vue equivalent. To see the code for a lesson, run `git s
 | `v-model.number` | `value` + `onChange` (controlled input) | 9 |
 | `defineModel()` | `value` + `onChange` props | 9 |
 | `watch` + `nextTick` for focus | `useEffect` keyed on state + ref `.focus()` | 10 |
+| several root nodes in a template | a fragment `<>…</>` | 17 |
+| tiny SFC with a default `<slot />` | component taking only `children: ReactNode` | 17 |
 
 ## Rules React has and Vue doesn't
 
@@ -625,4 +627,88 @@ type-level check of route paths without extra tooling.
 
 Home grid: 2 columns from 768 px, 4 from 1280 px, so four cards don't
 leave one orphan.
+```
+
+## 17. Deeper science and UI notes for Fitts, Hick and Gestalt (`8ef54ae`)
+
+```text
+Each demo now has a 2–3 sentence intro and a science note in four h3
+subsections: the rule, how it was measured, where it holds and where
+it's less clear, and what this demo simplifies. The UI notes are lists
+of concrete guidelines (Fitts adds WCAG 2.5.8 AA 24 × 24 and 2.5.5 AAA
+44 × 44). The contrast note's bold lead-ins became the same h3s.
+
+Every new claim was read on a real page: MacKenzie's full text on
+yorku.ca (Fitts vs Shannon ID, the tapping task, index of performance,
+effective width, the untested 2D width), WCAG Understanding 2.5.8 and
+2.5.5 on w3.org, Proctor & Schneider 2018 (abstract on Europe PMC)
+and the Wagemans et al. 2012 manuscript on PMC (Wertheimer's list,
+element connectedness, the pure distance law, additivity).
+
+Notes grid: md:grid-cols-2 -> lg:grid-cols-2, so from 768 to 1023 px
+the two long notes stack instead of squeezing into narrow columns.
+
+React concepts:
+- Small presentational components (NoteHeading, NoteList) that only
+  take `children: ReactNode`. They fix the heading level (h3 under the
+  card's h2) and the styling in one place. Vue equivalent: a tiny SFC
+  with a default <slot />.
+- A fragment (<>…</>) lets the `intro` prop hold two paragraphs
+  without a wrapper div. Vue templates allow several root nodes, so
+  the problem doesn't come up there.
+```
+
+## 18. Add the "How it's built" page (/how-its-built) (`3f05e75`)
+
+```text
+A page for the record and as a study guide: why the project exists,
+the stack with installed versions and Vue-world equivalents, the folder
+map and the data flow every demo follows (route -> DemoPage -> state
+machine -> useTrials -> ResultsTable + ScatterChart -> Notes), a
+component catalogue including the contrast pieces, how each demo's
+state flows, a sortable concept index, the quality decisions, and how
+to run it. An "On this page" list links to each section.
+
+The concept index reuses ResultsTable: 36 rows typed as Concept, each
+with its area, where it appears, the Vue equivalent and the LEARNING.md
+lesson that introduces it. Sort by area to group, by lesson to read in
+order. Building the page on the demos' own table is a check that the
+generic component really is generic.
+
+Content lives in howItsBuiltContent.ts, markup in HowItsBuilt.tsx.
+(A data file named howItsBuilt.ts clashed with HowItsBuilt.tsx: on
+Windows the two names differ only in case, and TypeScript refuses it.)
+
+TypeScript concepts:
+- Deriving a union from data: `(typeof sections)[number]['id']` turns
+  the `as const` list of sections into 'why' | 'stack' | ..., so
+  titleOf('stak') is a compile error and the contents list and the
+  headings can't drift apart. Vue: the same TypeScript works in
+  <script setup lang="ts">.
+- A generic component used with a new type: ResultsTable<Concept> is
+  checked against resultColumns<Concept>(), so a column for a field
+  that doesn't exist fails to compile.
+
+TanStack Router: one more createRoute in the tree. Because the router
+type is registered, the new path is now valid in every <Link to>.
+Vue Router: one more entry in the routes array, without that check.
+```
+
+## 19. Link "How it's built" from the navigation and the home page (`2d87e5b`)
+
+```text
+Navigation: the link comes after the demos, behind a thin divider, so
+the page about the project reads as separate from the demos (proximity
+and a boundary, the Gestalt demo's own advice). The nav's label changes
+from "Demos" to "Main" because it no longer holds only demos.
+
+Home: a teaser card under the demo grid, styled like the demo cards
+but full-width-limited, so it reads as related but secondary.
+
+React concept: hoisting a constant object out of the component.
+`activeProps` is now declared once at module scope and shared by every
+<Link>, instead of a new object literal on each render. Values that
+never change belong outside the function, because the function runs
+on every render. Vue: setup() runs once, so a const inside it is
+already created only once.
 ```

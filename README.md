@@ -2,7 +2,8 @@
 
 Interactive, in-browser demos where you **feel** a perception law on yourself, then read what it means for the
 interfaces we build. Each demo measures you, shows your own data, and ends with a short science note (with a checked
-source) and a plain-words UI note with one real-world example.
+source) and a UI note with concrete guidelines and one real-world example. A sixth page,
+[How it's built](#how-its-built), documents the stack and the code.
 
 | Demo | You do | You see |
 | --- | --- | --- |
@@ -11,7 +12,17 @@ source) and a plain-words UI note with one real-world example.
 | **Gestalt grouping** (`/gestalt`) | Move sliders for proximity, colour and enclosure, record what you see | The same 32 dots regrouping; a table of what you reported at each setting |
 | **Contrast** (`/contrast`) | Match a grey square on seven backgrounds with one on mid grey, then check any colour pair | Your matching error against background luminance; the WCAG 2.2 ratio and AA/AAA verdicts for the same colours |
 
+Each science note has four parts: the rule, how it was measured, where it holds and where it's less clear, and what
+the demo simplifies.
+
 No flashing or flickering content. Nothing leaves the browser.
+
+## How it's built
+
+`/how-its-built` is the project's own documentation, in the app: why it exists, the stack with versions, the folder map
+and data flow, a component catalogue, how each demo's state flows, a sortable index of every React, TanStack, TypeScript
+and Tailwind concept used (with its Vue equivalent and its lesson in [LEARNING.md](LEARNING.md)), the quality decisions,
+and how to run it.
 
 ## Run it
 
@@ -40,11 +51,12 @@ Then open <http://localhost:5173>. Other scripts: `npm.cmd run build` (type-chec
 src/
   router.tsx            route tree + type registration
   index.css             design tokens (@theme) and global base styles
-  components/           Layout, DemoPage/Section/Notes, Button, ResultsTable, ScatterChart
+  components/           Layout, DemoPage/Section/Notes/NoteHeading/NoteList, Button, ResultsTable, ScatterChart
   hooks/                usePageTitle, useTrials
   lib/stats.ts          mean, median, least-squares fit, shuffle
   lib/contrast.ts       WCAG 2.2 relative luminance, contrast ratio, thresholds
   demos/<name>/         one folder per demo: pure logic (<name>.ts) + component
+  routes/               Home, How it's built (markup + content file)
 ```
 
 ## Learning notes
@@ -77,6 +89,8 @@ Vue → React cheat sheet.
   you report and never predicts it: no invented weights or "most people see" claims.
 - **Nothing invented.** Every science claim is backed by a source checked on a real page; UI notes give design advice
   and real examples, not made-up numbers.
+- **Notes stack below 1024 px.** The science and UI notes sit side by side only from 1024 px; between 768 and 1023 px
+  two columns of long text would be too narrow to read comfortably.
 - **Two data colour tokens** (`--color-data-1/2`), because the UI accent reads too grey for chart marks.
 
 ## Roadmap
@@ -98,10 +112,19 @@ Checked on Crossref (each link is the DOI); the Gestalt claims were checked agai
   *Journal of Experimental Psychology, 47*(6), 381–391. <https://doi.org/10.1037/h0055392>
 - MacKenzie, I. S. (1992). Fitts' law as a research and design tool in human-computer interaction.
   *Human–Computer Interaction, 7*(1), 91–139. <https://doi.org/10.1207/s15327051hci0701_3>
+- MacKenzie, I. S. (1992), author's full text, read for the Fitts note's details (Fitts vs Shannon index, the tapping
+  task, index of performance, effective width, 2D targets). <https://www.yorku.ca/mack/hci1992.html>
+- W3C. Understanding Success Criterion 2.5.8: Target Size (Minimum). WCAG 2.2.
+  <https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html>
+- W3C. Understanding Success Criterion 2.5.5: Target Size (Enhanced). WCAG 2.2.
+  <https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html>
 - Hick, W. E. (1952). On the rate of gain of information. *Quarterly Journal of Experimental Psychology, 4*(1), 11–26.
   <https://doi.org/10.1080/17470215208416600>
 - Hyman, R. (1953). Stimulus information as a determinant of reaction time. *Journal of Experimental Psychology, 45*(3),
   188–196. <https://doi.org/10.1037/h0056940>
+- Proctor, R. W., & Schneider, D. W. (2018). Hick's law for choice reaction time: A review. *Quarterly Journal of
+  Experimental Psychology, 71*(6), 1281–1299. <https://doi.org/10.1080/17470218.2017.1322622> (abstract read on
+  Europe PMC)
 - Palmer, S. E. (1992). Common region: A new principle of perceptual grouping. *Cognitive Psychology, 24*(3), 436–447.
   <https://doi.org/10.1016/0010-0285(92)90014-S>
 - Wagemans, J., Elder, J. H., Kubovy, M., et al. (2012). A century of Gestalt psychology in visual perception: I.
