@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Link } from '@tanstack/react-router'
 import { Layout } from './components/Layout'
 import { Home } from './routes/Home'
+import { FittsDemo } from './demos/fitts/FittsDemo'
 
 const rootRoute = createRootRoute({
   component: Layout,
@@ -18,7 +19,7 @@ const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', com
 const fittsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/fitts',
-  component: () => <h1 className="text-3xl font-semibold">Fitts's law</h1>,
+  component: FittsDemo,
 })
 const hickRoute = createRoute({
   getParentRoute: () => rootRoute,
