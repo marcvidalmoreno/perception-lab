@@ -311,10 +311,7 @@ export function HickDemo() {
               Every extra option slows everyone down a little. Cut what you can, and make the likely choice obvious so
               most people don&rsquo;t have to choose at all.
             </p>
-            <p>
-              Because the cost is logarithmic, one well-sorted list of 16 often beats four nested menus of 4 that people have to
-              hunt through. Group and order options in a way people can predict.
-            </p>
+            <p>Group and order options in a way people can predict, so they know where to look.</p>
           </>
         }
         example="Google's search homepage shows one field and two buttons. Dozens of other products wait behind the apps menu, so the common task needs no decision."

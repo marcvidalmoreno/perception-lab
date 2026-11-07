@@ -8,8 +8,7 @@ import {
   PRESETS,
   READINGS,
   ROWS,
-  describeReading,
-  likelyReading,
+  describeSettings,
   type GestaltTrial,
   type Reading,
   type Settings,
@@ -24,7 +23,6 @@ const columns = col.columns([
   col.accessor('colour', { header: 'Colour' }),
   col.accessor('enclosure', { header: 'Enclosure' }),
   col.accessor('youSaw', { header: 'You saw' }),
-  col.accessor('likely', { header: 'Likely reading' }),
 ])
 
 const summaries: Summary<GestaltTrial>[] = (['proximity', 'colour', 'enclosure'] as const).map((key) => ({
@@ -97,27 +95,23 @@ export function GestaltDemo() {
 
   // Derived on every render: cheap, so no useMemo needed.
   const xs = columnXs(settings.proximity)
-  const { reading, contest } = likelyReading(settings)
-  const description = contest
-    ? `A tug-of-war: ${describeReading(reading)}, or ${describeReading(contest)}.`
-    : `Most people see ${describeReading(reading)}.`
+  const description = describeSettings(settings)
 
   const set = (key: keyof Settings) => (value: number) => setSettings((s) => ({ ...s, [key]: value }))
 
   function record(event: FormEvent) {
     event.preventDefault()
     if (!answer) return
-    add({ trial: trials.length + 1, ...settings, youSaw: answer, likely: reading })
+    add({ trial: trials.length + 1, ...settings, youSaw: answer })
     setAnswer(null)
   }
 
-  const matches = trials.filter((t) => t.youSaw === t.likely).length
   const finished = trials.length >= GOAL
 
   let status: string
   if (trials.length === 0) status = `Move the sliders or pick a preset, then record what you see. Aim for ${GOAL} observations.`
   else if (!finished) status = `${trials.length} of ${GOAL} observations recorded.`
-  else status = `Done: your answer matched the likely reading in ${matches} of ${trials.length} observations. Keep exploring if you like.`
+  else status = `Done: ${trials.length} observations recorded. Compare them in the table below, or keep exploring.`
 
   const enclosureOpacity = settings.enclosure / 100
   const bandPad = 26 // horizontal padding of the boxes
@@ -129,8 +123,9 @@ export function GestaltDemo() {
       title="Gestalt grouping"
       intro={
         <p>
-          Your visual system groups things before you decide to. The same 32 dots can read as columns, rows or boxes
-          depending on spacing, colour and enclosure. Move the sliders and watch the groups change.
+          Gestalt grouping principles describe which elements we see as belonging together. The same 32 dots can read
+          as columns, rows or boxes depending on spacing, colour and enclosure. Move the sliders and notice what you
+          see.
         </p>
       }
     >
@@ -242,7 +237,7 @@ export function GestaltDemo() {
 
       <Section title="Your observations" id="results">
         <ResultsTable
-          caption="One row per observation: the slider values (0–100), what you saw, and the likely reading."
+          caption="One row per observation: the slider values (0–100) and what you saw."
           data={trials}
           columns={columns}
           summaries={summaries}
@@ -254,11 +249,13 @@ export function GestaltDemo() {
           <>
             <p>
               Max Wertheimer described the grouping principles in 1923: elements that are close together
-              (proximity) or look alike (similarity) are seen as belonging together. In 1992 Stephen Palmer added{' '}
-              <em>common region</em>: things inside the same boundary group, and this often overrides proximity and
-              colour.
+              (proximity) or look alike (similarity) tend to be seen as a group. Stephen Palmer added{' '}
+              <em>common region</em> in 1992: elements inside the same bounded area tend to be grouped together.
             </p>
-            <p>The &ldquo;likely reading&rdquo; here is a teaching heuristic based on that work, not a measurement.</p>
+            <p>
+              When proximity and similarity point the same way, their effects add up. This demo doesn&rsquo;t predict
+              what you will see when they compete: your recorded answers are the result.
+            </p>
           </>
         }
         sources={[
@@ -271,16 +268,20 @@ export function GestaltDemo() {
         ui={
           <>
             <p>
-              Spacing is your cheapest grouping tool: put related things closer to each other than to anything else.
-              Use boxes or backgrounds when spacing alone isn&rsquo;t enough.
+              Spacing, boxes and colour all tell people &ldquo;these belong together&rdquo;. Put related things closer
+              to each other than to anything else, and use a box or background when spacing alone isn&rsquo;t clear.
             </p>
             <p>
-              Colour groups weakly and fails for colour-blind people, so never let it be the only thing that says
-              &ldquo;these belong together&rdquo;.
+              Never let colour be the only signal: WCAG 1.4.1{' '}
+              <a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html" rel="noreferrer" target="_blank">
+                Use of Color
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>{' '}
+              requires another visual cue, because not everyone can tell the colours apart.
             </p>
           </>
         }
-        example="in a well-made form each label sits closer to its own field than to the field above, so nobody types their email into the phone box. Cards (a box around an image, title and button) are common region at work."
+        example="in a well-made form each label sits closer to its own field than to the field above, so it is clear which label belongs to which field. Cards, a box around an image, title and button, are common region at work."
       />
     </DemoPage>
   )

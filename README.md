@@ -8,7 +8,7 @@ source) and a plain-words UI note with one real-world example.
 | --- | --- | --- |
 | **Fitts's law** (`/fitts`) | Click targets of three sizes at three distances, 18 trials | Your movement time against the index of difficulty, with a fitted line |
 | **Hick's law** (`/hick`) | Pick the named command out of 2, 4, 8 and 16 options, 32 choices | Your reaction time growing with each doubling (log₂ of the options) |
-| **Gestalt grouping** (`/gestalt`) | Move sliders for proximity, colour and enclosure, record what you see | The same 32 dots regrouping; your answers next to the likely reading |
+| **Gestalt grouping** (`/gestalt`) | Move sliders for proximity, colour and enclosure, record what you see | The same 32 dots regrouping; a table of what you reported at each setting |
 
 No flashing or flickering content. Nothing leaves the browser.
 
@@ -71,8 +71,10 @@ Vue → React cheat sheet.
   marked in the table and left out of the fit whenever pointer trials exist.
 - **Hick uses named commands in a grid**, clicked or picked with the key shown on each. That's closer to real menus than
   Hick's lamps and keys, but adds visual search; the science note says so.
-- **Gestalt gets a "record what you see" log**, so it has trials and a results table like the others. The "likely
-  reading" is a labelled teaching heuristic, not a model.
+- **Gestalt gets a "record what you see" log**, so it has trials and a results table like the others. It records what
+  you report and never predicts it: no invented weights or "most people see" claims.
+- **Nothing invented.** Every science claim is backed by a source checked on a real page; UI notes give design advice
+  and real examples, not made-up numbers.
 - **Two data colour tokens** (`--color-data-1/2`), because the UI accent reads too grey for chart marks.
 
 ## Roadmap
@@ -86,7 +88,8 @@ Vue → React cheat sheet.
 
 ## Sources
 
-Checked on Crossref (each link is the DOI):
+Checked on Crossref (each link is the DOI); the Gestalt claims were checked against the review's open manuscript
+([PMC3482144](https://pmc.ncbi.nlm.nih.gov/articles/PMC3482144/)):
 
 - Fitts, P. M. (1954). The information capacity of the human motor system in controlling the amplitude of movement.
   *Journal of Experimental Psychology, 47*(6), 381–391. <https://doi.org/10.1037/h0055392>
@@ -101,6 +104,8 @@ Checked on Crossref (each link is the DOI):
 - Wagemans, J., Elder, J. H., Kubovy, M., et al. (2012). A century of Gestalt psychology in visual perception: I.
   Perceptual grouping and figure–ground organization. *Psychological Bulletin, 138*(6), 1172–1217.
   <https://doi.org/10.1037/a0029333>
+- W3C. Understanding Success Criterion 1.4.1: Use of Color. WCAG 2.2.
+  <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>
 
 ## Author
 

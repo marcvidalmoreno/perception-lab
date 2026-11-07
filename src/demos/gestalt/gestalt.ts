@@ -12,7 +12,6 @@ export const READINGS: readonly Reading[] = ['pairs of columns', 'rows', 'two ba
 export type GestaltTrial = Settings & {
   trial: number
   youSaw: Reading
-  likely: Reading
 }
 
 export const COLS = 8
@@ -28,35 +27,15 @@ export const PRESETS: readonly { label: string; settings: Settings }[] = [
 ]
 
 /**
- * A rough guess at what most people report, for comparison with your own
- * answer. The weights are a teaching heuristic, not a fitted model:
- * common region tends to beat proximity (Palmer, 1992) and colour
- * similarity tends to be the weakest of the three at equal strength.
+ * A factual description of what is drawn, for the caption and the SVG's
+ * text alternative. It says what is on screen, never what you "should" see:
+ * the demo records your own answers instead of predicting them.
  */
-export function likelyReading({ proximity, colour, enclosure }: Settings): { reading: Reading; contest?: Reading } {
-  const scores: [Reading, number][] = [
-    ['pairs of columns', proximity / 100],
-    ['rows', (colour / 100) * 0.85],
-    ['two bands', (enclosure / 100) * 1.15],
+export function describeSettings({ proximity, colour, enclosure }: Settings): string {
+  const parts = [
+    proximity === 0 ? 'columns evenly spaced' : `columns pulled into pairs (${proximity} of 100)`,
+    colour === 0 ? 'all rows the same colour' : `every other row recoloured (${colour} of 100)`,
+    enclosure === 0 ? 'no boxes' : `a box around each pair of rows (${enclosure} of 100)`,
   ]
-  scores.sort((a, b) => b[1] - a[1])
-  const [first, second] = scores as [[Reading, number], [Reading, number]]
-  if (first[1] < 0.15) return { reading: 'no groups' }
-  if (first[1] - second[1] < 0.12 && second[1] >= 0.15) return { reading: first[0], contest: second[0] }
-  return { reading: first[0] }
-}
-
-export function describeReading(reading: Reading): string {
-  switch (reading) {
-    case 'pairs of columns':
-      return 'four vertical pairs of columns'
-    case 'rows':
-      return 'horizontal rows, alternating in colour'
-    case 'two bands':
-      return 'two horizontal bands, each a box of two rows'
-    case 'no groups':
-      return 'an even grid: no groups stand out'
-    case 'something else':
-      return 'something else'
-  }
+  return `32 dots in 4 rows of 8: ${parts.join(', ')}.`
 }
