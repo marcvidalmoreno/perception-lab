@@ -15,7 +15,7 @@ export function Home() {
         </p>
       </section>
 
-      <ul className="mt-10 grid gap-6 md:grid-cols-3">
+      <ul className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {demos.map((demo, index) => (
           <li key={demo.path}>
             <Link

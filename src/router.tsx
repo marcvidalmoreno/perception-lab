@@ -4,6 +4,7 @@ import { Home } from './routes/Home'
 import { FittsDemo } from './demos/fitts/FittsDemo'
 import { HickDemo } from './demos/hick/HickDemo'
 import { GestaltDemo } from './demos/gestalt/GestaltDemo'
+import { ContrastDemo } from './demos/contrast/ContrastDemo'
 
 const rootRoute = createRootRoute({
   component: Layout,
@@ -33,8 +34,13 @@ const gestaltRoute = createRoute({
   path: '/gestalt',
   component: GestaltDemo,
 })
+const contrastRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/contrast',
+  component: ContrastDemo,
+})
 
-const routeTree = rootRoute.addChildren([indexRoute, fittsRoute, hickRoute, gestaltRoute])
+const routeTree = rootRoute.addChildren([indexRoute, fittsRoute, hickRoute, gestaltRoute, contrastRoute])
 
 export const router = createRouter({
   routeTree,

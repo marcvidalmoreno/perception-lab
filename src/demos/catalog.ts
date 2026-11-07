@@ -1,6 +1,6 @@
 /** The list of demos, shared by the home page and the navigation. */
 export type DemoMeta = {
-  path: '/fitts' | '/hick' | '/gestalt'
+  path: '/fitts' | '/hick' | '/gestalt' | '/contrast'
   title: string
   law: string
   summary: string
@@ -30,5 +30,13 @@ export const demos: readonly DemoMeta[] = [
     law: 'Grouping',
     summary: 'Move sliders for spacing, colour and enclosure and watch the same dots regroup in front of your eyes.',
     minutes: 1,
+  },
+  {
+    path: '/contrast',
+    title: 'Contrast',
+    law: 'Lightness',
+    summary:
+      'Match a grey square across dark and light backgrounds, then compare what you saw with the WCAG contrast ratio.',
+    minutes: 3,
   },
 ]
