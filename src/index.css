@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Everything declared in @theme becomes both a CSS custom
+ * property (var(--color-ink)) and a Tailwind utility (text-ink, bg-ink...).
+ * Contrast ratios are against --color-paper and were checked with the
+ * WCAG 2.x relative-luminance formula.
+ */
+@theme {
+  /* Reset Tailwind's default palette: only our tokens exist. */
+  --color-*: initial;
+
+  --color-paper: #f7f5f0;      /* page background, warm off-white      */
+  --color-surface: #ffffff;    /* cards, panels                         */
+  --color-sunken: #eeebe3;     /* demo stage background                 */
+  --color-ink: #1c2427;        /* body text            14.5:1           */
+  --color-muted: #4b5659;      /* secondary text        6.9:1           */
+  --color-line: #d9d4c9;       /* decorative dividers (not for meaning) */
+  --color-edge: #847f73;       /* control borders       3.7:1 (UI 3:1)  */
+  --color-accent: #1d5b6e;     /* links, primary action 6.9:1           */
+  --color-accent-strong: #143f4d;
+  --color-accent-soft: #dcebee;
+  --color-warm: #a3461f;       /* second data series    5.6:1           */
+  --color-warm-soft: #f5e1d6;
+  --color-focus: #b8500f;      /* focus ring            4.6:1 (UI 3:1)  */
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+
+  /* Type scale: ratio ~1.25 (major third), 16px base. */
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.563rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.953rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.441rem;
+  --text-3xl--line-height: 1.1;
+
+  /* Spacing: every p-*, m-*, gap-* is a multiple of this 4px step. */
+  --spacing: 0.25rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-full: 9999px;
+
+  --shadow-card: 0 1px 2px rgb(28 36 39 / 0.06), 0 2px 8px rgb(28 36 39 / 0.05);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One visible focus style for every interactive element (WCAG 2.4.7). */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    color: var(--color-accent-strong);
+  }
+
+  /* Respect the OS "reduce motion" setting everywhere. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
