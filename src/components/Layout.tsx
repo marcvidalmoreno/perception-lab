@@ -3,6 +3,7 @@ import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { demos } from '../demos/catalog'
 
 const navLinkClass = 'rounded-sm px-2 py-1 text-sm text-muted no-underline hover:text-ink'
+const activeProps = { className: 'text-ink font-semibold bg-accent-soft' }
 
 export function Layout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -35,19 +36,21 @@ export function Layout() {
             <span aria-hidden="true" className="inline-block size-4 rounded-full border-4 border-accent" />
             Perception Lab
           </Link>
-          <nav aria-label="Demos">
-            <ul className="flex flex-wrap gap-2">
+          <nav aria-label="Main">
+            <ul className="flex flex-wrap items-center gap-2">
               {demos.map((demo) => (
                 <li key={demo.path}>
-                  <Link
-                    to={demo.path}
-                    className={navLinkClass}
-                    activeProps={{ className: 'text-ink font-semibold bg-accent-soft' }}
-                  >
+                  <Link to={demo.path} className={navLinkClass} activeProps={activeProps}>
                     {demo.title}
                   </Link>
                 </li>
               ))}
+              {/* A divider sets the page about the project apart from the demos (proximity at work). */}
+              <li className="ml-2 border-l border-line pl-4">
+                <Link to="/how-its-built" className={navLinkClass} activeProps={activeProps}>
+                  How it&rsquo;s built
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

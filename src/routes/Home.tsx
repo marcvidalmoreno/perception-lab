@@ -33,6 +33,18 @@ export function Home() {
         ))}
       </ul>
 
+      <Link
+        to="/how-its-built"
+        className="group mt-10 block max-w-2xl rounded-lg border border-line bg-surface p-6 text-ink no-underline hover:border-accent"
+      >
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted">Behind the demos</span>
+        <span className="mt-2 block text-lg font-semibold group-hover:text-accent">How it&rsquo;s built</span>
+        <span className="mt-2 block text-muted">
+          The stack, the code map, how each demo flows, and an index of the React, TanStack and TypeScript concepts
+          used, each with its Vue equivalent.
+        </span>
+      </Link>
+
       <p className="mt-10 max-w-2xl text-sm text-muted">
         Everything runs in your browser and nothing is recorded. There is no flashing or flickering content.
       </p>
