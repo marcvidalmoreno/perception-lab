@@ -1,0 +1,287 @@
+import { useId, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Button } from '../../components/Button'
+import { DemoPage, Notes, Section } from '../../components/DemoPage'
+import { ResultsTable, resultColumns, type Summary } from '../../components/ResultsTable'
+import { useTrials } from '../../hooks/useTrials'
+import {
+  COLS,
+  PRESETS,
+  READINGS,
+  ROWS,
+  describeReading,
+  likelyReading,
+  type GestaltTrial,
+  type Reading,
+  type Settings,
+} from './gestalt'
+
+const GOAL = 4
+
+const col = resultColumns<GestaltTrial>()
+const columns = col.columns([
+  col.accessor('trial', { header: '#' }),
+  col.accessor('proximity', { header: 'Proximity' }),
+  col.accessor('colour', { header: 'Colour' }),
+  col.accessor('enclosure', { header: 'Enclosure' }),
+  col.accessor('youSaw', { header: 'You saw' }),
+  col.accessor('likely', { header: 'Likely reading' }),
+])
+
+const summaries: Summary<GestaltTrial>[] = (['proximity', 'colour', 'enclosure'] as const).map((key) => ({
+  column: key,
+  values: (rows) => rows.map((r) => r[key]),
+  format: (v) => `${Math.round(v)}`,
+}))
+
+// Drawing geometry, in SVG units.
+const VIEW = { width: 640, height: 300 }
+const STEP = 64
+const ROW_STEP = 56
+const R = 10
+
+function columnXs(proximity: number): number[] {
+  const p = proximity / 100
+  const inside = STEP * (1 - 0.5 * p) // distance within a pair
+  const between = STEP * (1 + 0.8 * p) // distance between pairs
+  const xs = [0]
+  for (let i = 1; i < COLS; i++) xs.push(xs[i - 1]! + (i % 2 === 1 ? inside : between))
+  const offset = (VIEW.width - xs[xs.length - 1]!) / 2
+  return xs.map((x) => x + offset)
+}
+
+const rowYs = Array.from({ length: ROWS }, (_, i) => (VIEW.height - (ROWS - 1) * ROW_STEP) / 2 + i * ROW_STEP)
+
+type SliderProps = {
+  label: string
+  hint: string
+  value: number
+  onChange: (value: number) => void
+}
+
+/** A labelled range input. Controlled: the parent owns the value. */
+function Slider({ label, hint, value, onChange }: SliderProps) {
+  const id = useId()
+  return (
+    <div className="space-y-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={id} className="font-medium">
+          {label}
+        </label>
+        <output htmlFor={id} className="tabular-nums text-muted">
+          {value}
+        </output>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={value}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(Number(event.target.value))}
+        aria-describedby={`${id}-hint`}
+        className="w-full accent-accent"
+      />
+      <p id={`${id}-hint`} className="text-sm text-muted">
+        {hint}
+      </p>
+    </div>
+  )
+}
+
+export function GestaltDemo() {
+  const [settings, setSettings] = useState<Settings>({ proximity: 0, colour: 0, enclosure: 0 })
+  const [answer, setAnswer] = useState<Reading | null>(null)
+  const { trials, add, reset } = useTrials<GestaltTrial>()
+  const answerName = useId()
+
+  // Derived on every render: cheap, so no useMemo needed.
+  const xs = columnXs(settings.proximity)
+  const { reading, contest } = likelyReading(settings)
+  const description = contest
+    ? `A tug-of-war: ${describeReading(reading)}, or ${describeReading(contest)}.`
+    : `Most people see ${describeReading(reading)}.`
+
+  const set = (key: keyof Settings) => (value: number) => setSettings((s) => ({ ...s, [key]: value }))
+
+  function record(event: FormEvent) {
+    event.preventDefault()
+    if (!answer) return
+    add({ trial: trials.length + 1, ...settings, youSaw: answer, likely: reading })
+    setAnswer(null)
+  }
+
+  const matches = trials.filter((t) => t.youSaw === t.likely).length
+  const finished = trials.length >= GOAL
+
+  let status: string
+  if (trials.length === 0) status = `Move the sliders or pick a preset, then record what you see. Aim for ${GOAL} observations.`
+  else if (!finished) status = `${trials.length} of ${GOAL} observations recorded.`
+  else status = `Done: your answer matched the likely reading in ${matches} of ${trials.length} observations. Keep exploring if you like.`
+
+  const enclosureOpacity = settings.enclosure / 100
+  const bandPad = 26 // horizontal padding of the boxes
+  const bandPadY = 18 // vertical padding: leaves a clear gap between the two boxes
+
+  return (
+    <DemoPage
+      eyebrow="Demo 3 · Grouping"
+      title="Gestalt grouping"
+      intro={
+        <p>
+          Your visual system groups things before you decide to. The same 32 dots can read as columns, rows or boxes
+          depending on spacing, colour and enclosure. Move the sliders and watch the groups change.
+        </p>
+      }
+    >
+      <Section title="Try it" id="try-it">
+        <p role="status" className="text-muted">
+          {status}
+        </p>
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <figure className="rounded-lg border border-line bg-surface p-4">
+            <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} className="block h-auto w-full" role="img" aria-label={description}>
+              {[0, 2].map((row) => (
+                <rect
+                  key={row}
+                  x={xs[0]! - bandPad}
+                  y={rowYs[row]! - bandPadY}
+                  width={xs[xs.length - 1]! - xs[0]! + bandPad * 2}
+                  height={ROW_STEP + bandPadY * 2}
+                  rx={14}
+                  className="fill-sunken stroke-edge"
+                  strokeWidth={2}
+                  style={{ opacity: enclosureOpacity, transition: 'opacity 150ms' }}
+                />
+              ))}
+              {rowYs.map((y, row) =>
+                xs.map((x, c) => (
+                  <circle
+                    key={`${row}-${c}`}
+                    cx={x}
+                    cy={y}
+                    r={R}
+                    style={{
+                      fill:
+                        row % 2 === 1
+                          ? `color-mix(in oklab, var(--color-data-2) ${settings.colour}%, var(--color-data-1))`
+                          : 'var(--color-data-1)',
+                      transition: 'cx 150ms, fill 150ms',
+                    }}
+                  />
+                )),
+              )}
+            </svg>
+            <figcaption className="mt-3 text-sm text-muted">{description}</figcaption>
+          </figure>
+
+          <div className="space-y-5 rounded-lg border border-line bg-surface p-5">
+            <Slider
+              label="Proximity"
+              hint="Pulls columns together in pairs."
+              value={settings.proximity}
+              onChange={set('proximity')}
+            />
+            <Slider label="Colour" hint="Gives every other row a different colour." value={settings.colour} onChange={set('colour')} />
+            <Slider
+              label="Enclosure"
+              hint="Draws a box around each pair of rows."
+              value={settings.enclosure}
+              onChange={set('enclosure')}
+            />
+            <fieldset>
+              <legend className="font-medium">Presets</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {PRESETS.map((preset) => (
+                  <Button
+                    key={preset.label}
+                    variant="secondary"
+                    className="px-3 py-1 text-sm"
+                    onClick={() => setSettings(preset.settings)}
+                  >
+                    {preset.label}
+                  </Button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <form onSubmit={record} className="rounded-lg border border-line bg-surface p-5">
+          <fieldset>
+            <legend className="font-medium">What do you see right now?</legend>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              {READINGS.map((option) => (
+                <label key={option} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name={answerName}
+                    value={option}
+                    checked={answer === option}
+                    onChange={() => setAnswer(option)}
+                    className="size-4 accent-accent"
+                  />
+                  {option.charAt(0).toUpperCase() + option.slice(1)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={!answer}>
+              Record observation
+            </Button>
+            {trials.length > 0 && (
+              <Button variant="secondary" onClick={reset}>
+                Clear observations
+              </Button>
+            )}
+          </div>
+        </form>
+      </Section>
+
+      <Section title="Your observations" id="results">
+        <ResultsTable
+          caption="One row per observation: the slider values (0–100), what you saw, and the likely reading."
+          data={trials}
+          columns={columns}
+          summaries={summaries}
+        />
+      </Section>
+
+      <Notes
+        science={
+          <>
+            <p>
+              Max Wertheimer described the grouping principles in 1923: elements that are close together
+              (proximity) or look alike (similarity) are seen as belonging together. In 1992 Stephen Palmer added{' '}
+              <em>common region</em>: things inside the same boundary group, and this often overrides proximity and
+              colour.
+            </p>
+            <p>The &ldquo;likely reading&rdquo; here is a teaching heuristic based on that work, not a measurement.</p>
+          </>
+        }
+        sources={[
+          { label: 'Palmer (1992), Cognitive Psychology 24(3)', href: 'https://doi.org/10.1016/0010-0285(92)90014-S' },
+          {
+            label: 'Wagemans et al. (2012), Psychological Bulletin 138(6), a review of a century of Gestalt research',
+            href: 'https://doi.org/10.1037/a0029333',
+          },
+        ]}
+        ui={
+          <>
+            <p>
+              Spacing is your cheapest grouping tool: put related things closer to each other than to anything else.
+              Use boxes or backgrounds when spacing alone isn&rsquo;t enough.
+            </p>
+            <p>
+              Colour groups weakly and fails for colour-blind people, so never let it be the only thing that says
+              &ldquo;these belong together&rdquo;.
+            </p>
+          </>
+        }
+        example="in a well-made form each label sits closer to its own field than to the field above, so nobody types their email into the phone box. Cards (a box around an image, title and button) are common region at work."
+      />
+    </DemoPage>
+  )
+}
