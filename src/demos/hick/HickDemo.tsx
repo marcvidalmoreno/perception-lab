@@ -88,6 +88,7 @@ export function HickDemo() {
   const cueShownAt = useRef(0)
   const resultsRef = useRef<HTMLHeadingElement>(null)
   const continueRef = useRef<HTMLButtonElement>(null)
+  const cueRef = useRef<HTMLDivElement>(null)
 
   const block = state.blocks[state.blockIndex]
   const target = block?.targets[state.trialInBlock]
@@ -112,6 +113,9 @@ export function HickDemo() {
   // Focus management between blocks and at the end.
   useEffect(() => {
     if (state.phase === 'break') continueRef.current?.focus()
+    // Begin/Continue just unmounted: park focus on the cue box, a neutral
+    // spot where Enter does nothing and Tab leads straight to the options.
+    if (state.phase === 'wait' && document.activeElement === document.body) cueRef.current?.focus()
     if (state.phase === 'done') resultsRef.current?.focus()
   }, [state.phase])
 
@@ -232,7 +236,12 @@ export function HickDemo() {
           )}
           {(state.phase === 'wait' || state.phase === 'cue') && block && (
             <div className="space-y-6">
-              <div className="grid min-h-24 place-items-center rounded-md bg-surface p-4" aria-live="assertive">
+              <div
+                ref={cueRef}
+                tabIndex={-1}
+                className="grid min-h-24 place-items-center rounded-md bg-surface p-4"
+                aria-live="assertive"
+              >
                 {state.phase === 'cue' && target ? (
                   <p className="text-3xl font-semibold">{target}</p>
                 ) : (

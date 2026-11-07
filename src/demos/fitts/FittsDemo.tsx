@@ -84,7 +84,10 @@ export function FittsDemo() {
     if (phase.kind === 'done') resultsRef.current?.focus()
   }, [phase, lastInput])
 
-  function start() {
+  function start(event: MouseEvent) {
+    // Start/Run again disappears when pressed, so keyboard users need focus
+    // moved to the first circle (the effect above does it).
+    setLastInput(inputOf(event))
     reset()
     setPlan(planTrials())
     setPhase({ kind: 'home', index: 0 })

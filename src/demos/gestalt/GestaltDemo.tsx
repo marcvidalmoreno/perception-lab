@@ -139,8 +139,8 @@ export function GestaltDemo() {
           {status}
         </p>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <figure className="rounded-lg border border-line bg-surface p-4">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <figure className="self-start rounded-lg border border-line bg-surface p-4">
             <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} className="block h-auto w-full" role="img" aria-label={description}>
               {[0, 2].map((row) => (
                 <rect
