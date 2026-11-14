@@ -149,7 +149,7 @@ export function StroopDemo() {
           <div
             ref={panelRef}
             tabIndex={-1}
-            className="grid min-h-48 place-items-center rounded-md p-6"
+            className="grid min-h-48 place-items-center rounded-md p-6 focus:outline-none"
             style={{ background: PANEL }}
           >
             {phase.kind === 'cue' && current ? (

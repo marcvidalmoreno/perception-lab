@@ -223,7 +223,7 @@ export function SearchDemo() {
               </Button>
             </div>
           ) : (
-            <div ref={stageRef} tabIndex={-1} className="mx-auto max-w-3xl">
+            <div ref={stageRef} tabIndex={-1} className="mx-auto max-w-3xl focus:outline-none">
               <svg
                 viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
                 className="block h-auto w-full rounded-md bg-surface"

@@ -256,7 +256,7 @@ export function HickDemo() {
               <div
                 ref={cueRef}
                 tabIndex={-1}
-                className="grid min-h-24 place-items-center rounded-md bg-surface p-4"
+                className="grid min-h-24 place-items-center rounded-md bg-surface p-4 focus:outline-none"
                 aria-live="assertive"
               >
                 {state.phase === 'cue' && target ? (

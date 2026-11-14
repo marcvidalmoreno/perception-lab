@@ -192,7 +192,7 @@ export function MemoryDemo() {
           )}
         </div>
 
-        <div ref={stageRef} tabIndex={-1} className="grid min-h-56 place-items-center rounded-lg border border-line bg-sunken p-6 text-center">
+        <div ref={stageRef} tabIndex={-1} className="grid min-h-56 focus:outline-none place-items-center rounded-lg border border-line bg-sunken p-6 text-center">
           {phase.kind === 'idle' && <p className="text-muted">Press Start. The digits appear here.</p>}
           {phase.kind === 'ready' && (
             <p className="text-muted">

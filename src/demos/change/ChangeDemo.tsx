@@ -235,7 +235,7 @@ export function ChangeDemo() {
         </div>
 
         <div className="rounded-lg border border-line bg-sunken p-4">
-          <div ref={stageRef} tabIndex={-1} className="mx-auto max-w-4xl">
+          <div ref={stageRef} tabIndex={-1} className="mx-auto max-w-4xl focus:outline-none">
             {phase.kind === 'pick' && current ? (
               <form onSubmit={submit} className="rounded-md bg-surface p-5">
                 <fieldset>
