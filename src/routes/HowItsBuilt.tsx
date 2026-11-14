@@ -94,8 +94,8 @@ export function HowItsBuilt() {
           </table>
         </div>
         <p className="max-w-3xl text-muted">
-          No chart library and no state library: charts are plain SVG and state lives in components, a reducer and one
-          custom hook.
+          No chart library and no state library: charts are plain SVG, and state lives in components, a few reducers,
+          custom hooks and one small in-memory store for results shared between demos.
         </p>
       </Section>
 
@@ -122,12 +122,13 @@ export function HowItsBuilt() {
             <strong className="font-semibold">useTrials.</strong> Each finished trial is added to a typed list.
           </li>
           <li>
-            <strong className="font-semibold">ResultsTable and ScatterChart.</strong> Both read that list: the table
-            sorts it and adds mean and median, the chart plots it and fits a line with <code>lib/stats.ts</code>.
+            <strong className="font-semibold">ResultsTable, ScatterChart and DotPlot.</strong> All three read that
+            list: the table sorts it and adds mean and median; the scatter chart plots it and fits a line with{' '}
+            <code>lib/stats.ts</code>; the dot plot compares categories, every trial a dot, with the median.
           </li>
           <li>
-            <strong className="font-semibold">Notes.</strong> The science and UI notes close the page, with their
-            sources.
+            <strong className="font-semibold">Notes and neighbours.</strong> The science and UI notes close the page,
+            with their sources, followed by links to the previous and next demo in the catalogue&rsquo;s reading order.
           </li>
         </ol>
       </Section>
@@ -172,19 +173,33 @@ export function HowItsBuilt() {
         <NoteList>
           <li>
             <strong className="font-semibold">Keyboard first.</strong> Every control is a native button, input or link.
-            When the focused element disappears (between trials, rounds and pages), focus moves on purpose. One visible
-            focus style, and a skip link.
+            When the focused element disappears (between trials, rounds and pages), focus moves on purpose; buttons
+            that are unavailable for a moment use aria-disabled so they keep focus. One visible focus style, and a skip
+            link.
+          </li>
+          <li>
+            <strong className="font-semibold">One honest exception.</strong> The steering demo needs a pointer, because
+            the law is about the path of a movement. WCAG 2.1.1 Keyboard exempts path-dependent input; the page says so,
+            and everything else on it works with a keyboard.
+          </li>
+          <li>
+            <strong className="font-semibold">Timing told straight.</strong> Times run from the input event to the frame
+            that painted the stimulus; the pages say what a browser can&rsquo;t measure (input devices, displays) and
+            that a frame is about 17 ms on a 60 Hz screen.
           </li>
           <li>
             <strong className="font-semibold">Contrast computed, not eyeballed.</strong> Each colour token&rsquo;s ratio
             is noted next to it in <code>index.css</code>, at WCAG AA or better.
           </li>
           <li>
-            <strong className="font-semibold">Calm motion.</strong> No flashing or flickering content;{' '}
+            <strong className="font-semibold">Calm motion.</strong> No flashing or flickering content: change blindness
+            uses single splashes and slow fades, never the classic flicker method;{' '}
             <code>prefers-reduced-motion</code> turns off every transition.
           </li>
           <li>
-            <strong className="font-semibold">Never colour alone.</strong> Verdicts and states carry an icon or a word.
+            <strong className="font-semibold">Never colour alone.</strong> Verdicts and states carry an icon or a word;
+            a second chart series also changes marker shape and dash. The Stroop inks were chosen by simulating the
+            three common kinds of colour blindness, and the page says who the demo won&rsquo;t work for.
           </li>
           <li>
             <strong className="font-semibold">Every state designed.</strong> Empty, in progress and finished, for every
@@ -196,7 +211,8 @@ export function HowItsBuilt() {
           </li>
           <li>
             <strong className="font-semibold">Nothing invented.</strong> Every science claim comes from a source read on
-            a real page, and the demos record what you do instead of predicting it.
+            a real page, and the demos record what you do instead of predicting it. Where the evidence is thin (the
+            centre of a triangle, the popular 400 ms latency threshold), the page says so instead of filling the gap.
           </li>
         </NoteList>
       </Section>

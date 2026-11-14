@@ -28,6 +28,15 @@ this way, and gives the Vue equivalent. To see the code for a lesson, run `git s
 | `watch` + `nextTick` for focus | `useEffect` keyed on state + ref `.focus()` | 10 |
 | several root nodes in a template | a fragment `<>…</>` | 17 |
 | tiny SFC with a default `<slot />` | component taking only `children: ReactNode` | 17 |
+| `hidden` / `v-show` on a disclosure panel | `hidden={!open}` with `aria-expanded` on the button | 21 |
+| `component: () => import('./X.vue')` | `lazyRouteComponent(() => import('./X'), 'X')` | 21 |
+| module-level `reactive()` shared by components | `useSyncExternalStore(subscribe, getSnapshot)` | 22 |
+| not needed: listeners read reactive refs | `useEffectEvent(fn)`: latest values inside an effect, without re-subscribing | 23 |
+| `@keydown` / `@pointerdown` | `onKeyDown` / `onPointerDown` (respond before click fires) | 23 |
+| composable with `watch` + `onCleanup` | custom hook with `useEffect` + cleanup (`useCueClock`) | 24 |
+| `:style="{ color: ink }"` | `style={{ color: ink }}` | 25 |
+| `lengths[layout]++` on a `reactive()` | `setLengths(l => ({ ...l, [layout]: l[layout] + 1 }))` | 28 |
+| `defineModel()` + scoped slots | controlled `value` / `onChange` + function props | 29 |
 
 ## Rules React has and Vue doesn't
 
@@ -711,4 +720,449 @@ React concept: hoisting a constant object out of the component.
 never change belong outside the function, because the function runs
 on every render. Vue: setup() runs once, so a const inside it is
 already created only once.
+```
+
+## 20. Browser check of the deeper notes and How it's built; scroll margin for in-page links (`839208e`)
+
+```text
+The unattended run of 7 Nov 2026 left four commits that had never been
+looked at in a browser. Checked now, at 768 and 1024 px:
+
+- Fitts, Hick, Gestalt, Contrast: notes have h3 subsections and visible
+  bullets; the two cards stack below 1024 px and sit side by side from
+  1024 px; no horizontal overflow.
+- How it's built: "On this page" links jump to each section and the
+  next Tab lands inside it; the concept table sorts by every column
+  (Lesson numerically); the folder map scrolls sideways at 768 px.
+- Navigation divider and Home teaser: calm, focus ring visible.
+
+One fix: in-page jumps stopped flush against the top edge. A global
+scroll-margin-top on elements with an id leaves 1.5rem of air.
+
+Concept: scroll-margin is plain CSS, no React involved. It applies
+whenever the browser scrolls an element into view (fragment links,
+scrollIntoView). Vue: identical.
+```
+
+## 21. Prepare for thirteen demos: grouped catalogue, All demos menu, neighbour links, lazy routes (`9303da5`)
+
+```text
+Nine new demos are coming, and a row of thirteen links won't fit in the
+header or scan well on the home page. So:
+
+- catalog.ts groups demos by theme (Moving; Time and choice; Attention
+  and memory; Seeing). The order in the file is the order everywhere:
+  home page, menu, and previous / next links.
+- Home shows four headed groups instead of one grid; the "Demo 1"
+  numbering goes, because a number means little across groups.
+- The header has one "All demos" disclosure button and "How it's built".
+- Each demo's eyebrow ("Time and choice · Choosing") and its previous /
+  next links at the bottom come from the catalogue.
+
+React concepts:
+- A disclosure widget: a native <button aria-expanded aria-controls>
+  that shows a panel of ordinary links (`hidden` when closed). Not an
+  ARIA menu: menus promise arrow-key navigation; a list of links should
+  just Tab. Escape closes it and returns focus to the button; a
+  pointerdown listener on the document (added in an effect only while
+  open, removed in the cleanup) closes it on an outside click; onBlur
+  with event.relatedTarget closes it when focus leaves the widget.
+  Vue: the same markup with v-show and a click-outside directive.
+- Code splitting with lazyRouteComponent(() => import('./demos/...'),
+  'FittsDemo'): each demo becomes its own chunk, downloaded when first
+  visited. defaultPreload: 'intent' starts the download when you hover
+  or focus a link. Vue Router: component: () => import('./Fitts.vue').
+
+TypeScript concept: mutually exclusive props.
+  type Framing = { demo: DemoPath; eyebrow?: never } | { eyebrow: string; demo?: never }
+A demo passes `demo`, the How it's built page passes `eyebrow`; passing
+both or neither is a compile error. Vue: the same union type works in
+defineProps<...>() with <script setup lang="ts">.
+```
+
+## 22. Charts for the new demos: several series in ScatterChart, a new DotPlot, a session store (`3bfe0ce`)
+
+```text
+- ScatterChart takes an optional `series` prop: each series gets its own
+  fitted line, colour, marker shape (circle / square) and dash, a legend
+  and nudged-apart direct labels, so a second series never depends on
+  colour alone. Single-series charts (Fitts, Hick, Contrast) look exactly
+  as before. Visual search needs two lines: one feature vs a combination.
+- DotPlot: one column of dots per category, each dot a trial, with the
+  median as a labelled bar. It shows spread as well as the centre, which
+  a bar of means hides. Reaction time, Stroop, memory span, optical
+  alignment and change blindness compare categories, not a continuous x.
+- lib/chart.ts: niceTicks moves here (shared), plus a deterministic
+  jitter so dots don't jump when the chart re-renders on hover.
+- lib/sessionResults.ts: an in-memory store so the reaction-time demo can
+  compare your baseline with your Hick results from the same visit.
+  Nothing is stored or sent; a reload clears it.
+
+React concept: useSyncExternalStore(subscribe, getSnapshot).
+State that lives outside React (a module-level object here) needs a way
+to tell React it changed. useSyncExternalStore subscribes once and reads
+a snapshot on every render; the snapshot must keep the same identity
+until the value really changes, or React re-renders forever. That's why
+publishResult replaces an entry instead of mutating it.
+Vue equivalent: a module-level reactive() object imported by both
+components (or a tiny Pinia store). Vue's reactivity tracks it for free;
+React needs the explicit subscription.
+
+TypeScript concept: a key-indexed result type.
+  publishResult<K extends keyof SessionResults>(key: K, value: SessionResults[K])
+ties the value's type to the key, so publishing Hick data under
+'reaction' is a compile error.
+```
+
+## 23. Simple reaction time demo (/reaction-time), linked with Hick's law (`2027722`)
+
+```text
+Demo 5. Wait for a circle after a random 1–2.5 s, press as fast as you
+can, 20 times. Early presses restart the trial ("Too soon"); presses
+under 100 ms count as anticipations and stay out of the stats (the
+cut-off is this demo's choice and the page says so). Results: a dot plot
+of every press with the median, a table, and, if you did Hick in this
+visit, your simple times at "1 option" next to your Hick means for
+2–16 options, with the cost of the first choice in a sentence.
+Hick's results page now quotes your baseline too, through the session
+store from the previous commit.
+
+Science note, checked on real pages: Woods et al. 2015 full text on PMC
+(231 ms, 213 ms corrected for equipment; display ~11 ms and mouse ~7 ms;
+foreperiod effect, ~15% slower at the shortest wait; ~0.5 ms per year of
+age; equipment can inflate RT by up to 100 ms), Niemi & Näätänen 1981
+(metadata on OpenAlex, cited by Woods). UI note: WCAG 2.2.1 Timing
+Adjustable and Gmail's Undo Send periods, both read on their pages.
+
+React concepts:
+- useEffectEvent: Escape stops a run from anywhere. The listener is
+  added once (effect with []) yet always sees the latest `phase`,
+  because useEffectEvent returns a function that reads the current
+  render's values without being a dependency. Hick (lesson 8) solved
+  the same stale-closure problem by re-subscribing after every render.
+  Vue: not needed; a listener reads reactive refs, which never go stale.
+- Responding on keydown / pointerdown instead of onClick. A native
+  button fires click on Space only when the key comes back up, and on a
+  pointer when it's released, which would add the press itself to the
+  time. Vue: @keydown / @pointerdown, the same DOM events.
+- event.timeStamp is when the browser received the event, on the same
+  clock as performance.now(), so the time React spends in the handler
+  doesn't count against you.
+- requestAnimationFrame in an effect: the clock starts on the frame that
+  paints the circle. A hidden tab never paints, so the effect first
+  reads performance.now() and the frame callback refines it (found in
+  testing: the hidden browser pane stalled the first version).
+- aria-disabled instead of disabled on the pad, so focus can move to it
+  the moment Start is pressed (a disabled button can't take focus).
+```
+
+## 24. Visual search demo (/visual-search) and a shared useCueClock hook (`8db01e8`)
+
+```text
+Demo 6. Say whether one tilted orange bar is among 4, 8, 16 or 32 bars
+(F = not there, J = there, or the buttons). Round 1: every other bar is
+upright, so tilt alone finds it. Round 2: some bars are tilted (blue)
+and some orange (upright), so only tilt and colour together find it.
+Results: one fitted line per round on the same chart (ms per item,
+directly labelled), plus the table. The two colours are the validated
+data tokens, which stay distinct for protan and deutan vision.
+
+Science note, checked on real pages: Wolfe 2021 (Guided Search 6.0,
+full text on PMC) for feature integration theory as Treisman & Gelade
+proposed it, pop-out slopes near 0 ms/item, ~250–350 ms/item for a hard
+absent search and about half for present, conjunctions often more
+efficient than predicted, colour and orientation both guiding;
+Treisman & Gelade 1980 metadata on Crossref/OpenAlex (ScienceDirect
+blocks automated reading, so the claims come through Wolfe's summary);
+Wolfe & Horowitz 2017 (five guiding factors, Europe PMC).
+
+React concept: extracting effects into a custom hook.
+useCueClock({ waiting, showing, trial, onCue }) holds the loop Hick
+wrote inline: a random foreperiod timer, then the clock starting on the
+frame that paints the cue. It returns a ref with the cue time. The
+`onCue` callback is wrapped in useEffectEvent inside the hook, so the
+timer doesn't restart when the parent re-renders with a new function.
+Vue equivalent: a composable that takes refs and uses watch() with
+onCleanup. The difference again: React needs the callback trick
+because the parent's function is recreated on every render.
+
+Also: the answer buttons use aria-disabled during the wait instead of
+disabled. A disabled button drops focus to <body>; aria-disabled keeps
+it where the keyboard user left it. Button now styles both.
+
+Found in testing: requestAnimationFrame in a throttled background tab
+can fire seconds late and overwrite the start time, giving impossible
+60 ms answers. The frame time is now used only if it comes within
+100 ms of the commit (here and in the reaction demo).
+```
+
+## 25. Stroop interference demo (/stroop) with colour-blind-safe inks (`d87a3da`)
+
+```text
+Demo 7. Name the ink of 36 words (keys 1–4 or the buttons): XXXX,
+matching colour words and conflicting ones, shuffled. Results: a dot
+plot of the three kinds with medians and the cost of a conflicting word
+in the status line, plus the table.
+
+The inks (white, yellow, blue, red on the dark ink panel) were chosen
+by computation, not by eye: simulated protan, deutan and tritan vision
+(Machado et al. 2009 matrices) keeps every pair at least 17 OKLab units
+apart, and every ink has at least 5.1:1 contrast with the panel. Blue
+and red share a lightness, so the page says plainly who it won't work
+for: people with no colour vision, people without sight, and people who
+don't read English fluently.
+
+Science note, checked on real pages: Stroop 1935 full text on
+psychclassics.yorku.ca (63.3 s → 110.3 s per 100 responses, +74%;
+reading barely slowed, "not reliable"; 70 undergraduates; five
+colours), MacLeod 1991 abstract on OpenAlex (about 400 studies, 18
+reliable findings, the two leading explanations found wanting),
+MedlinePlus Genetics (red–green deficiency in about 1 in 12 men and
+1 in 200 women of Northern European ancestry).
+
+React concepts:
+- The style prop for data-driven values: style={{ color: ink.hex }}.
+  Tailwind classes must exist at build time, so a colour chosen per
+  trial goes through inline style, while everything static stays in
+  classes. Vue: :style="{ color: ink.hex }", the same split.
+- A functional state update inside a callback the hook stores:
+  onCue: () => setPhase(p => p.kind === 'wait' ? {...} : p) reads the
+  latest phase even if the callback was created a render earlier.
+
+TypeScript: `as const satisfies Record<Condition, StroopTrial['condition']>`
+checks that the label map covers every condition with an allowed label,
+and keeps the literal strings.
+```
+
+## 26. Just-noticeable difference demo (/weber): Weber's law with a staircase (`af8f466`)
+
+```text
+Demo 8. Say which of two bars is longer (↑ / ↓ or the buttons) at
+three base lengths, 40, 120 and 360 stage units, interleaved at random.
+Each base runs its own adaptive staircase: two right answers make the
+difference smaller, one wrong answer makes it bigger; big steps until
+the first reversal, fine steps after. The bars start at random x
+positions so you compare lengths, not where the ends line up. Results:
+your threshold at each base with a fitted line (Weber predicts a
+straight line through zero), one small chart per staircase, and a table
+with the threshold as a share of the base.
+
+Tested with a simulated observer whose true fraction is 4%: the first
+version (start 30%, steps of 1.3, 18 trials) barely reversed, so the
+staircase now starts at 20% with coarse-then-fine steps and up to 24
+comparisons per base.
+
+Science note, checked on real pages: OpenStax Psychology 2e 5.1 (JND,
+Weber's law as a constant fraction, 1830s), Penconek 2025 full text on
+PMC (violations at low intensities; Fechner's logarithmic law), Holden
+et al. 2011 full text on PMC (constant over a range), Norman et al.
+1996 abstract on OpenAlex (high sensitivity to 2D length; thresholds
+an order of magnitude higher in 3D). The UI note's example is this
+site's own type scale, read from src/index.css.
+
+React concepts:
+- Pure logic outside the component: the staircase (step, thresholdOf,
+  isFinished) is plain TypeScript in weber.ts; the component only
+  stores the three staircases in state and replaces the one that moved:
+    stairs.map(s => s.base === current.base ? step(s, correct) : s)
+  Vue: the same functions; you'd likely mutate the one entry in a
+  reactive array, which React forbids.
+- Lazy initial state with a mapping: useState(() => BASES.map(newStaircase)).
+```
+
+## 27. Change blindness demo (/change-blindness) on a mock dashboard in SVG (`835cf49`)
+
+```text
+Demo 9. Twelve scenes of a mock operations dashboard (KPI cards, a bar
+chart, a table, header, sidebar, footer), drawn in SVG from the site's
+tokens, so no photos and no licensing. In each scene one element
+changes after 2–3.5 s: suddenly (the control), during one brief splash
+of seven blobs that never cover the change (shown once, under half a
+second), or as a 9-second cross-fade. Press Space (or the button) the
+moment you notice, then pick what changed from the list. Every scene
+ends with a reveal: the change outlined and named, before → after, even
+when you missed it, which is the point of the demo. Each technique gets
+two central and two marginal changes. No flicker anywhere: the classic
+flicker method is deliberately not used.
+
+Science note, checked on real pages: Rensink, O'Regan & Clark 1997
+abstract (OpenAlex: blank fields, verbal cue, important objects faster,
+no complete representation, attention needed), O'Regan, Rensink &
+Clark 1999 abstract on Rensink's own publications page (mudsplashes
+that don't cover the change), Simons, Franconeri & Reimer 2000 abstract
+(OpenAlex: gradual change needs no disruption; instant changes would be
+detected; metacognitive beliefs).
+
+React concepts:
+- A timer-driven fade instead of a CSS transition. The reduced-motion
+  rule in index.css makes every transition instant, which would turn
+  the slow fade into a sudden change and break the experiment; an
+  opacity fade isn't motion. A 10-per-second setInterval (its callback
+  wrapped in useEffectEvent so it sees the latest phase) updates `now`,
+  and the fade progress, the splash and the time-out are all derived
+  from it during render. Vue: the same setInterval in a watcher, with a
+  computed progress.
+- Narrowing with the `in` operator: 'index' in phase is true only for
+  the union members that have an index, so phase.index type-checks
+  inside it. Vue: the same TypeScript.
+- A presentational SVG component (DashboardScene) that takes only
+  `active` and `progress`; a small Swap component cross-fades one text.
+  All the trial logic stays in the demo.
+- Space is ignored when it lands on a real control (Stop, a link), so
+  the global shortcut never hijacks native button behaviour.
+```
+
+## 28. Memory span and chunking demo (/memory-span), keyboard first (`16b8f65`)
+
+```text
+Demo 10. A string of digits appears (600 ms per digit, the same for
+both layouts), disappears, and you type it back: 14 strings, half
+ungrouped and half grouped in threes, shuffled. Each layout runs its
+own one-up, one-down staircase, so lengths hover around your limit.
+Digits never repeat back to back or form runs like 123; groups never
+end in a lone digit (10 → 3 3 2 2). Spaces and dashes in your answer
+are ignored. Results: the lengths you got right per layout with
+medians, and every string with what you typed.
+
+Science note, checked on real pages: Miller 1956 full text on
+psychclassics.yorku.ca (span about seven; almost independent of bits
+per chunk; recoding "an extremely powerful weapon"), Cowan 2010 full
+text on PMC (3 to 5 meaningful items; about 3 with rehearsal blocked;
+observable only if rehearsal is prevented; last 3 to 5 digits in
+running span). UI note: WCAG 2.2 SC 3.3.7 Redundant Entry (A) and
+3.3.8 Accessible Authentication (Minimum) (AA), both read on w3.org.
+
+React concepts:
+- A form as the keyboard path: <form onSubmit> + preventDefault gives
+  Enter-to-submit for free; the input is focused when it appears (an
+  effect keyed on the phase), and the Next button after feedback, so
+  the whole demo runs on Enter and digits.
+- inputMode="numeric" with type="text": a numeric keypad on touch
+  screens without type="number"'s spinners, scroll-wheel changes and
+  loss of leading zeros. Vue: the same attributes.
+- Object state keyed by a union: useState<Record<Layout, number>> and
+  setLengths(l => ({ ...l, [layout]: l[layout] + 1 })), a computed key
+  in a spread. Vue: lengths[layout]++ on a reactive object.
+- JSX inside a column definition: the table's cell renders a <span
+  className="font-mono">, because a TanStack `cell` can return markup,
+  not just strings.
+```
+
+## 29. Optical alignment demo (/optical-alignment) and a shared Adjuster (`748825f`)
+
+```text
+Demo 11. Six adjustments, shuffled: three times, size a circle until it
+looks as big as a square; three times, shift a play triangle until it
+looks centred in a round button. Shape sizes vary and every start is
+far from the reference points. Results: two dot plots with reference
+lines, as geometry and design practice, never as "the right answer":
+same width (1.00), Material's icon keylines (20 / 18 = 1.11) and same
+area (2/√π = 1.13) for size; bounding box (0%) and centroid (+16.7%)
+for the triangle.
+
+The science note is honest about thin evidence, as the brief expected:
+Krider, Raghubir & Krishna 2001 abstract on OpenAlex (one salient
+dimension dominates area comparisons, insufficient adjustment, context
+decides which), Material Design 2 system icons page read in the browser
+(square keyline 18 dp, circle 20 dp, "consistent visual proportions").
+For the perceived centre of a triangle no readable peer-reviewed source
+was found, and the page says so.
+
+Reuse, as the brief planned: the contrast matcher's slider, fine-step
+buttons and submit are now one component, Adjuster, used by both demos.
+The contrast demo was re-checked in the browser and behaves as before.
+
+React concepts:
+- Extracting a controlled component: Adjuster owns no state; the
+  parent passes value and onChange, plus functions for the parts that
+  differ (valueText, stepLabel, stepText). Vue: a component with
+  defineModel() and props for the labels; render functions passed as
+  props would be scoped slots.
+- Reading another column in a TanStack cell: info.row.original.task
+  decides how `start` and `setting` are formatted, because the two
+  tasks use different units.
+- DotPlot's single `reference` became a `references` list, with labels
+  moved to the right end when two lines sit close together.
+
+Also: step buttons round to the slider's step, so repeated nudges of
+0.005 never drift into floating-point noise like 1.0850000000000002.
+```
+
+## 30. Steering law demo (/steering): pointer-only, under WCAG 2.1.1's exception (`ed75066`)
+
+```text
+Demo 12. Press in the start area and drag through twelve straight
+tunnels (lengths 400 and 720, widths 28, 56 and 112 stage units, two
+repeats) to the finish line. The clock runs from entering the tunnel
+to crossing the finish; touching a wall or letting go fails the attempt
+and it starts again, counted in the table. Your path is drawn while you
+steer; walls turn warm after a failure (static, no flashing). Results:
+time against length ÷ width with a fitted line, and the table.
+
+The brief left open how a pointer-only demo meets the full-keyboard
+bar. Resolved with the standard itself: Understanding SC 2.1.1 Keyboard
+(read on w3.org) exempts input that depends on the path of the user's
+movement and not just the endpoints, and steering is exactly that. The
+page says so up front; Start, Stop, results and notes all work with a
+keyboard.
+
+Science note, checked on real pages: Accot & Zhai 1997 (ACM Digital
+Library record, free access), Kulikov, MacKenzie & Stuerzlinger 2005
+full text on MacKenzie's site (T = a + b·A/W; ∫ds/W(s) for curved
+tunnels; derived from Fitts's law; error trials invalid; the law
+doesn't account for errors), Ahlström 2005 abstract on OpenAlex
+(cascading menus: Fitts + steering, r² > 0.90; force fields −18%),
+NN/g 2019 on the steering law (menu padding, hover delay, diagonal
+safe zone, mega menus, the macOS "Find" example), WCAG 2.5.7 Dragging
+Movements (AA).
+
+React concepts:
+- Pointer events and capture: onPointerDown / Move / Up work the same
+  for mouse, pen and touch; setPointerCapture keeps the moves coming
+  if the pointer strays off the stage; touch-none stops touch from
+  scrolling the page mid-drag. Vue: @pointerdown etc., identical DOM.
+- A ref for state that changes faster than renders. Several pointer
+  moves can be handled before React re-renders, each seeing the same
+  `phase`; the live attempt (active, start time) is mirrored in a ref so
+  the start is set once and a finish is recorded once. Vue doesn't hit
+  this: a reactive object updates synchronously.
+- Screen coordinates to SVG units with getBoundingClientRect, so the
+  stage can scale with the page while the geometry stays in units.
+```
+
+## 31. Perceived latency demo (/latency): measured delays, no invented threshold (`ac5cc68`)
+
+```text
+Demo 13. Flip a switch 32 times; it responds after 0, 50, 100, 150,
+200, 300, 450 or 700 ms (four each, shuffled), with no animation, so
+the delay is the only thing that changes. Rate each flip as instant or
+delayed (1 / 2, or the buttons). Results: the share of "instant" per
+delay on a fixed 0–100% axis, a descriptive switch point (where your
+"instant" answers first fall below half, interpolated, labelled as a
+description of you, not a threshold from research), and a table with
+the delay set and the delay measured.
+
+The brief's two open questions, resolved:
+- The ~17 ms frame limit: the demo measures what really happened, from
+  the input event's timeStamp to the frame that painted the switch,
+  and reports your screen's frame time (median of 30 frames). It says
+  plainly that input devices and displays add delay no page can see.
+- The "400 ms threshold": left out. The note says no peer-reviewed
+  source could be found and read; the numbers used instead are
+  Nielsen's limits (NN/g, read on the page), Miller 1968's "response
+  time to what?" (abstract on OpenAlex), Ng et al. 2012 (touch at
+  50–200 ms; improvement well below 10 ms) and Jota et al. 2013 (up to
+  125 ms on commercial devices), both abstracts on OpenAlex, and MDN on
+  requestAnimationFrame.
+
+React concepts:
+- role="switch" on a native button with aria-checked: the switch is
+  the control, so keyboard (Space / Enter on keydown), pointer and
+  screen readers all get one element. Vue: the same markup.
+- An async event handler: start() awaits measureFrame() (a Promise
+  around 30 requestAnimationFrame callbacks) and sets state after.
+  React accepts async handlers; state set after the await simply
+  triggers another render. Vue: the same.
+- ScatterChart gained an optional yTicks prop for a fixed axis, so a
+  percentage chart always runs 0–100% instead of auto-scaling.
 ```
