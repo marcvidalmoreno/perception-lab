@@ -51,6 +51,11 @@ const changeRoute = createRoute({
   path: '/change-blindness',
   component: lazyRouteComponent(() => import('./demos/change/ChangeDemo'), 'ChangeDemo'),
 })
+const memoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/memory-span',
+  component: lazyRouteComponent(() => import('./demos/memory/MemoryDemo'), 'MemoryDemo'),
+})
 const gestaltRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/gestalt',
@@ -82,6 +87,7 @@ const routeTree = rootRoute.addChildren([
   searchRoute,
   stroopRoute,
   changeRoute,
+  memoryRoute,
   gestaltRoute,
   contrastRoute,
   weberRoute,
