@@ -74,6 +74,11 @@
     outline-offset: 2px;
   }
 
+  /* In-page links ("On this page") stop a little below the top edge instead of flush against it. */
+  [id] {
+    scroll-margin-top: 1.5rem;
+  }
+
   a {
     color: var(--color-accent);
     text-underline-offset: 0.2em;
