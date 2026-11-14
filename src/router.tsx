@@ -41,6 +41,11 @@ const hickRoute = createRoute({
   path: '/hick',
   component: lazyRouteComponent(() => import('./demos/hick/HickDemo'), 'HickDemo'),
 })
+const latencyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/latency',
+  component: lazyRouteComponent(() => import('./demos/latency/LatencyDemo'), 'LatencyDemo'),
+})
 const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/visual-search',
@@ -95,6 +100,7 @@ const routeTree = rootRoute.addChildren([
   steeringRoute,
   reactionRoute,
   hickRoute,
+  latencyRoute,
   searchRoute,
   stroopRoute,
   changeRoute,

@@ -23,6 +23,8 @@ type ScatterChartProps = {
   /** How a fit line is described in its direct label, e.g. "time = a + b × bits". */
   fitLabel?: (fit: LinearFit, seriesName: string) => string
   xTicks?: readonly number[]
+  /** Fixed y ticks (and so a fixed y range), e.g. [0, 25, 50, 75, 100] for percentages. */
+  yTicks?: readonly number[]
   /** What the fit explains, for the caption: "your times" by default. */
   fitOf?: string
   /** Formats y axis tick labels, e.g. as a signed number. */
@@ -62,6 +64,7 @@ export function ScatterChart({
   description,
   fitLabel,
   xTicks,
+  yTicks: fixedYTicks,
   fitOf = 'your times',
   formatY = String,
   formatX = String,
@@ -80,7 +83,7 @@ export function ScatterChart({
     const xMin = Math.min(0, ...xs, ...(xTicks ?? []))
     const xMax = Math.max(...xs, ...(xTicks ?? []), 1)
     // The y axis always includes 0; it goes below 0 only when some values do.
-    const yTicks = niceTicks(Math.min(0, ...ys) * 1.05, Math.max(...ys, 1) * 1.05)
+    const yTicks = fixedYTicks ? [...fixedYTicks] : niceTicks(Math.min(0, ...ys) * 1.05, Math.max(...ys, 1) * 1.05)
     const yMin = yTicks[0] ?? 0
     const yMax = yTicks[yTicks.length - 1] ?? 1
     return {
@@ -93,7 +96,7 @@ export function ScatterChart({
       yTicks,
     }
     // `all` is rebuilt every render; its inputs are the real dependencies.
-  }, [points, fit, series, xTicks])
+  }, [points, fit, series, xTicks, fixedYTicks])
 
   const total = all.reduce((n, s) => n + s.points.length, 0)
   if (total === 0) {
