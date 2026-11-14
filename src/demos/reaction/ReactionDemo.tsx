@@ -62,9 +62,12 @@ export function ReactionDemo() {
   // never paints, so the first reading keeps the demo working there too.)
   useEffect(() => {
     if (phase.kind !== 'go') return
-    shownAt.current = performance.now()
+    const committed = performance.now()
+    shownAt.current = committed
     const frame = requestAnimationFrame(() => {
-      shownAt.current = performance.now()
+      // Only trust a frame that comes promptly; a throttled background tab can fire it seconds later.
+      const painted = performance.now()
+      if (painted - committed < 100) shownAt.current = painted
     })
     return () => cancelAnimationFrame(frame)
   }, [phase])
