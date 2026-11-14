@@ -57,6 +57,12 @@ const contrastRoute = createRoute({
   component: lazyRouteComponent(() => import('./demos/contrast/ContrastDemo'), 'ContrastDemo'),
 })
 
+const weberRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/weber',
+  component: lazyRouteComponent(() => import('./demos/weber/WeberDemo'), 'WeberDemo'),
+})
+
 const howItsBuiltRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/how-its-built',
@@ -72,6 +78,7 @@ const routeTree = rootRoute.addChildren([
   stroopRoute,
   gestaltRoute,
   contrastRoute,
+  weberRoute,
   howItsBuiltRoute,
 ])
 
