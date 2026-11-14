@@ -1166,3 +1166,61 @@ React concepts:
 - ScatterChart gained an optional yTicks prop for a fixed axis, so a
   percentage chart always runs 0–100% instead of auto-scaling.
 ```
+
+## 32. Make the whole app coherent with thirteen demos: README, LEARNING, How it's built (`29ed88e`)
+
+```text
+- README: the intro and demo table now cover all thirteen demos in their
+  four groups; folder map, stack (lazy routes, DotPlot), quality bar
+  (the timer-driven fade, the steering exception), a new "Decisions made
+  while adding nine demos" section, the roadmap (built items struck
+  through; GitHub Pages on hold while the repo stays private; tests for
+  the new pure logic), and every new source with the page it was read
+  on.
+- LEARNING.md: lessons 20–31 from the commit bodies, and nine new rows
+  in the Vue → React cheat sheet (disclosure, lazy routes,
+  useSyncExternalStore, useEffectEvent, keydown vs click, custom hook
+  with cleanup, :style, computed keys, controlled components).
+- How it's built: folder map, components (DemosMenu, DotPlot, Adjuster,
+  useCueClock, sessionResults), a flow card for each of the thirteen
+  demos, 22 new rows in the concept index with their lesson numbers,
+  and the quality list (aria-disabled for focus, the steering
+  exception, honest timing, computed Stroop inks, no flicker, thin
+  evidence said out loud).
+- index.html: the meta description no longer lists only three laws.
+
+Concept: documentation as data. The concept index and the flow cards
+are arrays in howItsBuiltContent.ts rendered by the same components as
+before; adding thirteen flows and 22 concepts needed no markup change,
+and ResultsTable sorts the longer index exactly as it did the short one.
+Vue: the same split, a .ts data file imported into a template.
+```
+
+## 33. Browser pass over all fifteen pages: no focus ring on parked-focus stages (`94375b6`)
+
+```text
+Checked every page in a real browser at 768, 1024 and 1920 px: no
+horizontal overflow; one h1 per page and a page title; every button,
+link and input has an accessible name and every chart a text
+alternative; computed text contrast passes AA everywhere except the
+contrast checker's live preview, which shows the trial's own grey on
+grey on purpose; notes stack below 1024 px and sit side by side from
+1024; the All demos menu fits at 768 px, closes on Escape (focus back on
+the button), on tabbing out and on choosing a demo (focus to the page);
+no console errors. Each new demo had already been run end to end with
+scripted keyboard, pointer and simulated observers.
+
+One fix, found by looking at screenshots: when a run starts, focus is
+parked on the stage so Space and the answer keys work, and the global
+focus ring drew a bright orange frame around the whole display. In a
+change-blindness task that frame is itself an attention cue. The six
+parked-focus containers (change, memory, search, Weber stages, the
+Stroop panel and the Hick cue box) now use focus:outline-none, as <main>
+already does. They aren't controls, so nothing loses a visible focus
+indicator: real buttons and inputs keep the ring.
+
+Concept: a programmatic focus target (tabIndex -1) isn't an
+interactive control. The focus ring tells keyboard users where their
+next key press goes; on a container that only exists to receive
+shortcuts, the status line says that instead. Vue: identical.
+```
