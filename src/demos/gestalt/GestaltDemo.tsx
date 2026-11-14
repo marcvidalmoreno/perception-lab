@@ -119,7 +119,7 @@ export function GestaltDemo() {
 
   return (
     <DemoPage
-      eyebrow="Demo 3 · Grouping"
+      demo="/gestalt"
       title="Gestalt grouping"
       intro={
         <>

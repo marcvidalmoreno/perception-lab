@@ -187,7 +187,7 @@ export function HickDemo() {
 
   return (
     <DemoPage
-      eyebrow="Demo 2 · Choosing"
+      demo="/hick"
       title="Hick's law"
       intro={
         <>

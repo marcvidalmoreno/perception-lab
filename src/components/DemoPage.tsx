@@ -1,26 +1,78 @@
 import type { ReactNode, Ref } from 'react'
+import { Link } from '@tanstack/react-router'
+import { demoMeta, groupOf, neighbours, type DemoPath } from '../demos/catalog'
 import { usePageTitle } from '../hooks/usePageTitle'
 
-type DemoPageProps = {
-  eyebrow: string
+/**
+ * A demo passes its path, and the eyebrow and the previous / next links
+ * come from the catalogue. Any other page passes its own eyebrow.
+ * `never` makes the two props mutually exclusive: passing both is a type error.
+ */
+type Framing = { demo: DemoPath; eyebrow?: never } | { eyebrow: string; demo?: never }
+
+type DemoPageProps = Framing & {
   title: string
   intro: ReactNode
   children: ReactNode
 }
 
-/** Shared frame for every demo: heading, intro, then the demo itself. */
-export function DemoPage({ eyebrow, title, intro, children }: DemoPageProps) {
+/** Shared frame for every demo: heading, intro, then the demo itself, then links to its neighbours. */
+export function DemoPage({ demo, eyebrow, title, intro, children }: DemoPageProps) {
   usePageTitle(title)
+  const label = demo ? `${groupOf(demo).title} · ${demoMeta(demo).law}` : eyebrow
 
   return (
     <article>
       <header className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted">{eyebrow}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
         <div className="mt-4 space-y-3 text-lg text-muted">{intro}</div>
       </header>
       <div className="mt-8 space-y-10">{children}</div>
+      {demo && <DemoNeighbours demo={demo} />}
     </article>
+  )
+}
+
+const neighbourClass =
+  'group flex flex-col rounded-lg border border-line bg-surface px-5 py-4 text-ink no-underline hover:border-accent'
+
+/** Previous and next demo in reading order, so the end of one demo leads into the next. */
+function DemoNeighbours({ demo }: { demo: DemoPath }) {
+  const { previous, next } = neighbours(demo)
+  return (
+    <nav aria-label="More demos" className="mt-12 grid gap-4 border-t border-line pt-8 md:grid-cols-2">
+      {previous ? (
+        <Link to={previous.path} className={neighbourClass}>
+          <span className="text-sm text-muted">
+            <span aria-hidden="true">← </span>Previous
+          </span>
+          <span className="font-semibold group-hover:text-accent">{previous.title}</span>
+        </Link>
+      ) : (
+        <Link to="/" className={neighbourClass}>
+          <span className="text-sm text-muted">
+            <span aria-hidden="true">← </span>Back to
+          </span>
+          <span className="font-semibold group-hover:text-accent">All demos</span>
+        </Link>
+      )}
+      {next ? (
+        <Link to={next.path} className={`${neighbourClass} md:items-end md:text-right`}>
+          <span className="text-sm text-muted">
+            Next<span aria-hidden="true"> →</span>
+          </span>
+          <span className="font-semibold group-hover:text-accent">{next.title}</span>
+        </Link>
+      ) : (
+        <Link to="/how-its-built" className={`${neighbourClass} md:items-end md:text-right`}>
+          <span className="text-sm text-muted">
+            Last demo. Next<span aria-hidden="true"> →</span>
+          </span>
+          <span className="font-semibold group-hover:text-accent">How it&rsquo;s built</span>
+        </Link>
+      )}
+    </nav>
   )
 }
 

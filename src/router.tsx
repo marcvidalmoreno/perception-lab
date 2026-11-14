@@ -1,11 +1,12 @@
-import { createRootRoute, createRoute, createRouter, Link } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Link } from '@tanstack/react-router'
 import { Layout } from './components/Layout'
 import { Home } from './routes/Home'
-import { HowItsBuilt } from './routes/HowItsBuilt'
-import { FittsDemo } from './demos/fitts/FittsDemo'
-import { HickDemo } from './demos/hick/HickDemo'
-import { GestaltDemo } from './demos/gestalt/GestaltDemo'
-import { ContrastDemo } from './demos/contrast/ContrastDemo'
+
+/*
+ * Each demo is its own chunk: lazyRouteComponent wraps a dynamic import(),
+ * so a demo's code is downloaded the first time you open it (or hover or
+ * focus a link to it, with defaultPreload: 'intent' below), not on page load.
+ */
 
 const rootRoute = createRootRoute({
   component: Layout,
@@ -23,28 +24,28 @@ const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', com
 const fittsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/fitts',
-  component: FittsDemo,
+  component: lazyRouteComponent(() => import('./demos/fitts/FittsDemo'), 'FittsDemo'),
 })
 const hickRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/hick',
-  component: HickDemo,
+  component: lazyRouteComponent(() => import('./demos/hick/HickDemo'), 'HickDemo'),
 })
 const gestaltRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/gestalt',
-  component: GestaltDemo,
+  component: lazyRouteComponent(() => import('./demos/gestalt/GestaltDemo'), 'GestaltDemo'),
 })
 const contrastRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/contrast',
-  component: ContrastDemo,
+  component: lazyRouteComponent(() => import('./demos/contrast/ContrastDemo'), 'ContrastDemo'),
 })
 
 const howItsBuiltRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/how-its-built',
-  component: HowItsBuilt,
+  component: lazyRouteComponent(() => import('./routes/HowItsBuilt'), 'HowItsBuilt'),
 })
 
 const routeTree = rootRoute.addChildren([
@@ -60,6 +61,7 @@ export const router = createRouter({
   routeTree,
   basepath: import.meta.env.BASE_URL,
   scrollRestoration: true,
+  defaultPreload: 'intent',
 })
 
 // Register the router type once: every <Link to>, useNavigate and

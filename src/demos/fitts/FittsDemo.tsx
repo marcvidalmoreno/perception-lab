@@ -147,7 +147,7 @@ export function FittsDemo() {
 
   return (
     <DemoPage
-      eyebrow="Demo 1 · Pointing"
+      demo="/fitts"
       title="Fitts's law"
       intro={
         <>

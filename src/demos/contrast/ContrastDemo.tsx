@@ -109,7 +109,7 @@ export function ContrastDemo() {
 
   return (
     <DemoPage
-      eyebrow="Demo 4 · Lightness"
+      demo="/contrast"
       title="Contrast illusions and WCAG contrast"
       intro={
         <>

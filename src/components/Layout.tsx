@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
-import { demos } from '../demos/catalog'
+import { isDemoPath } from '../demos/catalog'
+import { DemosMenu } from './DemosMenu'
 
 const navLinkClass = 'rounded-sm px-2 py-1 text-sm text-muted no-underline hover:text-ink'
 const activeProps = { className: 'text-ink font-semibold bg-accent-soft' }
@@ -31,20 +32,16 @@ export function Layout() {
       </a>
 
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+        <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <Link to="/" className="flex items-center gap-2 font-semibold text-ink no-underline">
             <span aria-hidden="true" className="inline-block size-4 rounded-full border-4 border-accent" />
             Perception Lab
           </Link>
           <nav aria-label="Main">
             <ul className="flex flex-wrap items-center gap-2">
-              {demos.map((demo) => (
-                <li key={demo.path}>
-                  <Link to={demo.path} className={navLinkClass} activeProps={activeProps}>
-                    {demo.title}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <DemosMenu current={isDemoPath(pathname)} buttonClass={navLinkClass} />
+              </li>
               {/* A divider sets the page about the project apart from the demos (proximity at work). */}
               <li className="ml-2 border-l border-line pl-4">
                 <Link to="/how-its-built" className={navLinkClass} activeProps={activeProps}>

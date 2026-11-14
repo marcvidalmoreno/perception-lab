@@ -1,8 +1,36 @@
-/** The list of demos, shared by the home page and the navigation. */
+/**
+ * The list of demos, shared by the home page, the navigation menu and
+ * each demo's eyebrow and previous / next links. The order here is the
+ * order everywhere.
+ */
+
+export type GroupId = 'moving' | 'time' | 'attention' | 'seeing'
+
+export type Group = {
+  id: GroupId
+  title: string
+  blurb: string
+}
+
+export const groups = [
+  { id: 'moving', title: 'Moving', blurb: 'The hand’s share of every click: pointing at things and steering between them.' },
+  { id: 'time', title: 'Time and choice', blurb: 'How long it takes to react, to choose, and how long a wait can be before you feel it.' },
+  {
+    id: 'attention',
+    title: 'Attention and memory',
+    blurb: 'What jumps out, what conflicts, what goes unseen, and how much you can hold at once.',
+  },
+  { id: 'seeing', title: 'Seeing', blurb: 'How the eye groups, compares and judges size and lightness.' },
+] as const satisfies readonly Group[]
+
+/** Every demo route. Adding a path here without a route in router.tsx fails to compile at the first <Link>. */
+export type DemoPath = '/fitts' | '/hick' | '/gestalt' | '/contrast'
+
 export type DemoMeta = {
-  path: '/fitts' | '/hick' | '/gestalt' | '/contrast'
+  path: DemoPath
   title: string
   law: string
+  group: GroupId
   summary: string
   minutes: number
 }
@@ -12,6 +40,7 @@ export const demos: readonly DemoMeta[] = [
     path: '/fitts',
     title: "Fitts's law",
     law: 'Pointing',
+    group: 'moving',
     summary:
       'Click targets of different sizes and distances, then see your own times line up against the index of difficulty.',
     minutes: 2,
@@ -20,14 +49,15 @@ export const demos: readonly DemoMeta[] = [
     path: '/hick',
     title: "Hick's law",
     law: 'Choosing',
-    summary:
-      'Pick the highlighted option out of 2, 4, 8 or 16 and watch your reaction time grow with every doubling.',
+    group: 'time',
+    summary: 'Pick the named command out of 2, 4, 8 or 16 and watch your reaction time grow with every doubling.',
     minutes: 3,
   },
   {
     path: '/gestalt',
     title: 'Gestalt grouping',
     law: 'Grouping',
+    group: 'seeing',
     summary: 'Move sliders for spacing, colour and enclosure and watch the same dots regroup in front of your eyes.',
     minutes: 1,
   },
@@ -35,8 +65,39 @@ export const demos: readonly DemoMeta[] = [
     path: '/contrast',
     title: 'Contrast',
     law: 'Lightness',
+    group: 'seeing',
     summary:
       'Match a grey square across dark and light backgrounds, then compare what you saw with the WCAG contrast ratio.',
     minutes: 3,
   },
 ]
+
+/** Demos in catalogue order, grouped. Groups without demos are left out. */
+export function demosByGroup(): { group: Group; demos: DemoMeta[] }[] {
+  return groups
+    .map((group) => ({ group, demos: demos.filter((d) => d.group === group.id) }))
+    .filter((g) => g.demos.length > 0)
+}
+
+/** Demos in reading order: the group order first, then the order within each group. */
+export const sequence: readonly DemoMeta[] = demosByGroup().flatMap((g) => g.demos)
+
+export function demoMeta(path: DemoPath): DemoMeta {
+  // Every DemoPath has an entry, so the fallback never runs; it keeps the return type honest.
+  return demos.find((d) => d.path === path) ?? demos[0]!
+}
+
+export function groupOf(path: DemoPath): Group {
+  const id = demoMeta(path).group
+  return groups.find((g) => g.id === id) ?? groups[0]
+}
+
+/** The demos before and after this one in reading order (none at the ends). */
+export function neighbours(path: DemoPath): { previous?: DemoMeta; next?: DemoMeta } {
+  const i = sequence.findIndex((d) => d.path === path)
+  return { previous: sequence[i - 1], next: sequence[i + 1] }
+}
+
+export function isDemoPath(pathname: string): boolean {
+  return demos.some((d) => d.path === pathname)
+}
