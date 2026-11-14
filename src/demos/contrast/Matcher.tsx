@@ -1,5 +1,5 @@
-import { useId, useState, type FormEvent } from 'react'
-import { Button } from '../../components/Button'
+import { useState } from 'react'
+import { Adjuster } from '../../components/Adjuster'
 import { grey, type Rgb } from '../../lib/contrast'
 import { NEUTRAL, css, startLevel, type Condition } from './contrast'
 
@@ -38,20 +38,9 @@ type MatcherProps = {
 export function Matcher({ condition, autoFocus, onMatch }: MatcherProps) {
   // Lazy initial state: the function runs once, on mount, not on every render.
   const [level, setLevel] = useState(() => startLevel(condition.target))
-  const sliderId = useId()
-
-  const nudge = (step: number) => setLevel((l) => Math.min(255, Math.max(0, l + step)))
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    onMatch(level)
-  }
 
   return (
-    <form
-      onSubmit={submit}
-      className="grid gap-6 rounded-lg border border-line bg-surface p-5 lg:grid-cols-[minmax(0,1fr)_18rem]"
-    >
+    <div className="grid gap-6 rounded-lg border border-line bg-surface p-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <figure>
         <div className="grid grid-cols-2 gap-6">
           <Panel label="Target" background={condition.background.rgb} square={grey(condition.target)} />
@@ -63,51 +52,25 @@ export function Matcher({ condition, autoFocus, onMatch }: MatcherProps) {
         </figcaption>
       </figure>
 
-      <div className="space-y-5 self-center">
-        <div className="space-y-1">
-          <label htmlFor={sliderId} className="font-medium">
-            Lightness of your square
-          </label>
-          <input
-            id={sliderId}
-            type="range"
-            min={0}
-            max={255}
-            step={1}
-            value={level}
-            autoFocus={autoFocus}
-            onChange={(event) => setLevel(Number(event.target.value))}
-            aria-valuetext={`Level ${level} of 255`}
-            aria-describedby={`${sliderId}-hint`}
-            className="w-full accent-accent"
-          />
-          <div aria-hidden="true" className="flex justify-between text-sm text-muted">
-            <span>Darker</span>
-            <span>Lighter</span>
-          </div>
-          <p id={`${sliderId}-hint`} className="text-sm text-muted">
-            Drag, or use the arrow keys. Look back and forth; there&rsquo;s no time limit.
-          </p>
-        </div>
-
-        <div role="group" aria-label="Fine steps" className="flex flex-wrap gap-2">
-          {STEPS.map((step) => (
-            <Button
-              key={step}
-              variant="secondary"
-              className="min-w-12 px-3 py-1 text-sm tabular-nums"
-              onClick={() => nudge(step)}
-              aria-label={`${step < 0 ? 'Darker' : 'Lighter'} by ${Math.abs(step)}`}
-            >
-              {step < 0 ? `−${-step}` : `+${step}`}
-            </Button>
-          ))}
-        </div>
-
-        <Button type="submit" className="w-full">
-          They look the same
-        </Button>
+      <div className="self-center">
+        <Adjuster
+          label="Lightness of your square"
+          min={0}
+          max={255}
+          step={1}
+          value={level}
+          onChange={setLevel}
+          valueText={(v) => `Level ${v} of 255`}
+          ends={['Darker', 'Lighter']}
+          steps={STEPS}
+          stepLabel={(s) => `${s < 0 ? 'Darker' : 'Lighter'} by ${Math.abs(s)}`}
+          stepText={(s) => (s < 0 ? `−${-s}` : `+${s}`)}
+          hint="Drag, or use the arrow keys. Look back and forth; there’s no time limit."
+          submitLabel="They look the same"
+          onSubmit={() => onMatch(level)}
+          autoFocus={autoFocus}
+        />
       </div>
-    </form>
+    </div>
   )
 }

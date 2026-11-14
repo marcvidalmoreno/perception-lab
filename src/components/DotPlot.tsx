@@ -20,8 +20,8 @@ type DotPlotProps = {
   /** Short text alternative; the results table is the full alternative. */
   description: string
   formatY?: (value: number) => string
-  /** A horizontal reference line, such as "metric match = 0" or a baseline from another demo. */
-  reference?: { value: number; label: string }
+  /** Horizontal reference lines, such as "same width" or "same area". Labelled at the left. */
+  references?: readonly { value: number; label: string }[]
   /** Include zero on the y axis (true for times and counts). */
   fromZero?: boolean
 }
@@ -32,12 +32,27 @@ const M = { top: 20, right: 24, bottom: 44, left: 64 }
 const innerW = W - M.left - M.right
 const innerH = H - M.top - M.bottom
 
+type Reference = { value: number; label: string }
+
+/**
+ * Reference labels sit at the left end of their line; a label that would
+ * overlap the one above it moves to the right end instead.
+ */
+function placeLabels(references: readonly Reference[], y: (v: number) => number) {
+  const placed: (Reference & { right: boolean })[] = []
+  for (const r of [...references].sort((a, b) => y(a.value) - y(b.value))) {
+    const clash = placed.some((p) => !p.right && Math.abs(y(p.value) - y(r.value)) < 16)
+    placed.push({ ...r, right: clash })
+  }
+  return placed
+}
+
 /**
  * One column of dots per category, each dot one trial, with the median
  * drawn as a short bar and labelled. Shows the spread as well as the
  * centre, which a bar chart of means would hide. Plain SVG.
  */
-export function DotPlot({ categories, yLabel, description, formatY = String, reference, fromZero = true }: DotPlotProps) {
+export function DotPlot({ categories, yLabel, description, formatY = String, references = [], fromZero = true }: DotPlotProps) {
   const [hovered, setHovered] = useState<string | null>(null)
   const titleId = useId()
 
@@ -50,7 +65,7 @@ export function DotPlot({ categories, yLabel, description, formatY = String, ref
     )
   }
 
-  const extra = reference ? [reference.value] : []
+  const extra = references.map((r) => r.value)
   const lo = Math.min(...values, ...extra, ...(fromZero ? [0] : []))
   const hi = Math.max(...values, ...extra)
   const pad = (hi - lo) * 0.08 || 1
@@ -82,27 +97,28 @@ export function DotPlot({ categories, yLabel, description, formatY = String, ref
             {yLabel}
           </text>
 
-          {reference && (
-            <g>
+          {placeLabels(references, y).map((r) => (
+            <g key={r.label}>
               <line
                 x1={M.left}
                 x2={W - M.right}
-                y1={y(reference.value)}
-                y2={y(reference.value)}
+                y1={y(r.value)}
+                y2={y(r.value)}
                 strokeWidth={1.5}
                 strokeDasharray="4 4"
                 className="stroke-ink"
               />
               <text
-                x={M.left + 6}
-                y={y(reference.value) - 6}
+                x={r.right ? W - M.right - 6 : M.left + 6}
+                y={y(r.value) - 6}
+                textAnchor={r.right ? 'end' : 'start'}
                 className="fill-ink text-[12px]"
                 style={{ paintOrder: 'stroke', stroke: 'var(--color-surface)', strokeWidth: 4 }}
               >
-                {reference.label}
+                {r.label}
               </text>
             </g>
-          )}
+          ))}
 
           {categories.map((c, i) => {
             const mid = median(c.values)

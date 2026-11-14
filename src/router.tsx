@@ -72,6 +72,11 @@ const weberRoute = createRoute({
   path: '/weber',
   component: lazyRouteComponent(() => import('./demos/weber/WeberDemo'), 'WeberDemo'),
 })
+const opticalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/optical-alignment',
+  component: lazyRouteComponent(() => import('./demos/optical/OpticalDemo'), 'OpticalDemo'),
+})
 
 const howItsBuiltRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -91,6 +96,7 @@ const routeTree = rootRoute.addChildren([
   gestaltRoute,
   contrastRoute,
   weberRoute,
+  opticalRoute,
   howItsBuiltRoute,
 ])
 
