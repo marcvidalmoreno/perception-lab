@@ -46,6 +46,11 @@ const stroopRoute = createRoute({
   path: '/stroop',
   component: lazyRouteComponent(() => import('./demos/stroop/StroopDemo'), 'StroopDemo'),
 })
+const changeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/change-blindness',
+  component: lazyRouteComponent(() => import('./demos/change/ChangeDemo'), 'ChangeDemo'),
+})
 const gestaltRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/gestalt',
@@ -76,6 +81,7 @@ const routeTree = rootRoute.addChildren([
   hickRoute,
   searchRoute,
   stroopRoute,
+  changeRoute,
   gestaltRoute,
   contrastRoute,
   weberRoute,
