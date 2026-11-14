@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Button } from '../../components/Button'
 import { DemoPage, NoteHeading, NoteList, Notes, Section } from '../../components/DemoPage'
 import { ResultsTable, resultColumns, type Summary } from '../../components/ResultsTable'
 import { ScatterChart } from '../../components/ScatterChart'
 import { useTrials } from '../../hooks/useTrials'
+import { publishResult, useSessionResult } from '../../lib/sessionResults'
 import { formatMs, linearFit, mean } from '../../lib/stats'
 import { KEYS, SET_SIZES, TRIALS_PER_BLOCK, planBlocks, type Block, type HickTrial } from './hick'
 
@@ -83,6 +85,7 @@ const TOTAL = SET_SIZES.length * TRIALS_PER_BLOCK
 export function HickDemo() {
   const [state, dispatch] = useReducer(reducer, initialState)
   const { trials, add, reset } = useTrials<HickTrial>()
+  const baseline = useSessionResult('reaction')
 
   // Values that must survive renders but never cause one: refs.
   const cueShownAt = useRef(0)
@@ -121,7 +124,7 @@ export function HickDemo() {
 
   function respond(choice: string, input: HickTrial['input']) {
     if (state.phase !== 'cue' || !block || !target) return
-    add({
+    const trial: HickTrial = {
       trial: trialNumber,
       options: block.size,
       bits: Math.log2(block.size),
@@ -129,8 +132,18 @@ export function HickDemo() {
       correct: choice === target,
       timeMs: performance.now() - cueShownAt.current,
       input,
-    })
+    }
+    add(trial)
     dispatch({ type: 'respond' })
+    // Last choice of the run: share the per-round means with the reaction-time demo.
+    if (trialNumber === TOTAL) {
+      const correct = [...trials, trial].filter((t) => t.correct)
+      const byOptions = SET_SIZES.map((options) => ({
+        options,
+        meanMs: mean(correct.filter((t) => t.options === options).map((t) => t.timeMs)),
+      })).filter((o): o is { options: (typeof SET_SIZES)[number]; meanMs: number } => o.meanMs !== undefined)
+      publishResult('hick', { byOptions, trials: correct.length })
+    }
   }
 
   // Keyboard answers: a global listener while a trial is running.
@@ -283,6 +296,20 @@ export function HickDemo() {
           description="Your reaction time for each correct choice plotted against the number of options, in bits."
           fitLabel={(f) => `time ≈ ${Math.round(f.a)} + ${Math.round(f.b)} ms × bits`}
         />
+        <p className="max-w-3xl text-muted">
+          {baseline ? (
+            <>
+              For comparison, your simple reaction time in this visit, with no choice at all, was a median of{' '}
+              {formatMs(baseline.medianMs)}. The <Link to="/reaction-time">reaction-time demo</Link> plots the two side
+              by side.
+            </>
+          ) : (
+            <>
+              For a baseline with no choice at all, try the <Link to="/reaction-time">simple reaction-time demo</Link>{' '}
+              in this visit; it then shows your times next to these.
+            </>
+          )}
+        </p>
         <ResultsTable
           caption="One row per choice. Mean and median times use correct answers only."
           data={trials}

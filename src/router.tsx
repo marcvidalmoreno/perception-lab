@@ -26,6 +26,11 @@ const fittsRoute = createRoute({
   path: '/fitts',
   component: lazyRouteComponent(() => import('./demos/fitts/FittsDemo'), 'FittsDemo'),
 })
+const reactionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/reaction-time',
+  component: lazyRouteComponent(() => import('./demos/reaction/ReactionDemo'), 'ReactionDemo'),
+})
 const hickRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/hick',
@@ -51,6 +56,7 @@ const howItsBuiltRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   fittsRoute,
+  reactionRoute,
   hickRoute,
   gestaltRoute,
   contrastRoute,

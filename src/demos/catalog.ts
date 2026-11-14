@@ -24,7 +24,7 @@ export const groups = [
 ] as const satisfies readonly Group[]
 
 /** Every demo route. Adding a path here without a route in router.tsx fails to compile at the first <Link>. */
-export type DemoPath = '/fitts' | '/hick' | '/gestalt' | '/contrast'
+export type DemoPath = '/fitts' | '/reaction-time' | '/hick' | '/gestalt' | '/contrast'
 
 export type DemoMeta = {
   path: DemoPath
@@ -43,6 +43,14 @@ export const demos: readonly DemoMeta[] = [
     group: 'moving',
     summary:
       'Click targets of different sizes and distances, then see your own times line up against the index of difficulty.',
+    minutes: 2,
+  },
+  {
+    path: '/reaction-time',
+    title: 'Simple reaction time',
+    law: 'Reacting',
+    group: 'time',
+    summary: 'Press as soon as a circle appears. Your floor before any choice, next to your Hick results from this visit.',
     minutes: 2,
   },
   {
