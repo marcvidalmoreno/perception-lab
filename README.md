@@ -7,7 +7,7 @@ a separate page, [How it's built](#how-its-built), documents the stack and the c
 
 ![Fitts's law demo](docs/screenshot.png)
 
-**Live:** none yet
+**Live:** https://perception-lab-two.vercel.app
 
 | Group | Demo | You do | You see |
 | --- | --- | --- | --- |
