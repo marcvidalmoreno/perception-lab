@@ -5,6 +5,10 @@ interfaces we build. Each of the thirteen demos measures you, shows your own dat
 (with checked sources) and a UI note with concrete guidelines and one real-world example. They're grouped by theme;
 a separate page, [How it's built](#how-its-built), documents the stack and the code.
 
+![Fitts's law demo](docs/screenshot.png)
+
+**Live:** none yet
+
 | Group | Demo | You do | You see |
 | --- | --- | --- | --- |
 | Moving | **Fitts's law** (`/fitts`) | Click targets of three sizes at three distances, 18 trials | Your movement time against the index of difficulty, with a fitted line |
